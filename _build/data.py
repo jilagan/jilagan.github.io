@@ -2,9 +2,27 @@
 # with details from Crossref. Order within a year follows the Scholar profile.
 
 ME = "Joseph Benjamin Ilagan"
+# ICCE 2026 proceedings are not out yet; add pages and DOIs when they are.
+ICCE26 = "In <i>Proceedings of the 34th International Conference on Computers in Education</i> (ICCE 2026). APSCE"
+ICCE26_URL = "https://icce2026.csse.canterbury.ac.nz/"
 
 PUBS = [
  # 2026
+ dict(year=2026, title="From Instructor to Author: Vibe Coding as AI-Mediated Instructional Design in Higher Education",
+      authors=[ME, "Gabrielle Anne Uy", "Jose Ramon Ilagan", "Francine De Asis"],
+      venue=ICCE26, url=ICCE26_URL, urllabel="Conference"),
+ dict(year=2026, title="Evaluating Agentic LLM Reliability in Educational Administrative Workflows",
+      authors=["Lois Abigail To", "Zachary Matthew Alabastro", ME],
+      venue=ICCE26, url=ICCE26_URL, urllabel="Conference"),
+ dict(year=2026, title="Designing a Kanji Writing Tutor with Domain-Expert AI Agents: A Design-Based Account of Calibrating Generative-AI Feedback for Beginners",
+      authors=[ME, "Jose Ramon Ilagan", "Zachary Matthew Alabastro", "Lois Abigail To"],
+      venue=ICCE26, url=ICCE26_URL, urllabel="Conference"),
+ dict(year=2026, title="Consent and De-identification for Operational Data When the Researcher Operates the Platform",
+      authors=[ME, "Jose Ramon Ilagan", "Gabrielle Anne Uy"],
+      venue=ICCE26, url=ICCE26_URL, urllabel="Conference"),
+ dict(year=2026, title="Cost and Capacity Measurements for Self-Hosted Agentic Coding Workshops in Under-Resourced Settings",
+      authors=["Jose Ramon Ilagan", ME],
+      venue=ICCE26, url=ICCE26_URL, urllabel="Conference"),
  dict(year=2026, title="Draft Only, Never Send: Hardening AI-Assisted Workflows in a University Research Lab",
       authors=[ME, "Gabrielle Anne Uy", "Jose Ramon Ilagan"], venue="<i>IEEE Software</i>", doi="10.1109/ms.2026.3716868", page="ilagan-2026-draft-only-never-send"),
  dict(year=2026, title="AI-Driven Adaptive Simulations for Management Education: Student Perceptions from Classroom Deployments in Philippine Higher Education",
