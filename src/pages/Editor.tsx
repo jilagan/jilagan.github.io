@@ -98,8 +98,10 @@ export function EditorPage({ projectId, me }: { projectId: string; me: Me }) {
         pdfBlobUrl.current = URL.createObjectURL(new Blob([b], { type: 'application/pdf' }))
         setPdfUrl(pdfBlobUrl.current)
         setPdfAt(r.headers.get('last-modified'))
+        return r.headers.get('last-modified') ?? new Date(0).toUTCString()
       }
     }
+    return null
   }, [projectId])
 
   // Load the project, open the main file, join the live channel.
@@ -119,7 +121,10 @@ export function EditorPage({ projectId, me }: { projectId: string; me: Me }) {
         const last = localStorage.getItem(`write-last-${projectId}`)
         const first = f.find((x) => x.id === last) ?? f.find((x) => x.path === p.main_file) ?? f.find((x) => x.kind === 'text')
         if (first && !dead) setActiveId(first.id)
-        loadPdf()
+        // Compile on open when there is no PDF yet or files changed since the last one.
+        const at = await loadPdf()
+        const newest = Math.max(0, ...f.map((x) => new Date(x.updated_at).getTime()))
+        if (!dead && f.length && (!at || new Date(at).getTime() < newest - 2000)) compileRef.current()
       } catch (e: any) { setError(e.message) }
     })()
     return () => { dead = true; room.current?.destroy(); room.current = null }
@@ -181,6 +186,9 @@ export function EditorPage({ projectId, me }: { projectId: string; me: Me }) {
       setShowLog(true)
     } finally { setCompiling(false) }
   }
+
+  const compileRef = useRef(compile)
+  compileRef.current = compile
 
   function openAt(item: LogItem) {
     const f = files.find((x) => x.path === (item.file ?? project?.main_file))
