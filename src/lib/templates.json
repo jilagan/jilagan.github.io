@@ -1,0 +1,108 @@
+[
+ {
+  "id": "generic",
+  "label": "Generic article (APA citations, biblatex)",
+  "fmt": "biblatex",
+  "files": {
+   "main.tex": "\\documentclass[11pt]{article}\n\\usepackage[T1]{fontenc}\n\\usepackage[utf8]{inputenc}\n\\usepackage{lmodern}\n\\usepackage{microtype}\n\\usepackage[margin=1in]{geometry}\n\\usepackage{graphicx}\n\\usepackage{booktabs}\n\\usepackage{amsmath,amssymb}\n\\usepackage[hidelinks]{hyperref}\n\\usepackage{csquotes}\n% APA citations. For numeric, use style=numeric-comp.\n\\usepackage[backend=biber,style=apa]{biblatex}\n\\addbibresource{refs.bib}   % synced from Zotero. Do not edit by hand.\n\\addbibresource{extra.bib}  % hand-written entries not in Zotero\n\\graphicspath{{figures/}}\n\n\\title{Paper Title}\n\\author{Joben Ilagan\\\\Ateneo de Manila University \\and Co-Author Name\\\\Affiliation}\n\\date{\\today}\n\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWrite the abstract here.\n\\end{abstract}\n\n\\input{sections/introduction}\n\\input{sections/method}\n\\input{sections/results}\n\\input{sections/discussion}\n\n\\printbibliography\n\\end{document}\n",
+   "sections/method.tex": "\\section{Method}\n\n",
+   "sections/results.tex": "\\section{Results}\n\n",
+   "sections/discussion.tex": "\\section{Discussion}\n\n",
+   "sections/introduction.tex": "\\section{Introduction}\nCite Zotero items by their citation key, for example \\parencite{knuth1984}.\n",
+   "refs.bib": "% Synced from Zotero. Set the collection under Zotero in the project menu.\n",
+   "extra.bib": "% Hand-written entries for sources that are not in Zotero.\n% Prefer adding sources to the Zotero collection instead.\n@book{knuth1984,\n  author    = {Knuth, Donald E.},\n  title     = {The {\\TeX}book},\n  publisher = {Addison-Wesley},\n  year      = {1984}\n}\n"
+  }
+ },
+ {
+  "id": "ieee-conf",
+  "label": "IEEE conference (IEEEtran)",
+  "fmt": "bibtex",
+  "files": {
+   "main.tex": "\\documentclass[conference]{IEEEtran}\n\\usepackage{cite}\n\\usepackage{amsmath,amssymb,amsfonts}\n\\usepackage{graphicx}\n\\usepackage{booktabs}\n\\usepackage{textcomp}\n\\usepackage{xcolor}\n\\graphicspath{{figures/}}\n\n\\begin{document}\n\n\\title{Paper Title}\n\n\\author{\\IEEEauthorblockN{Joben Ilagan}\n\\IEEEauthorblockA{\\textit{Ateneo de Manila University}\\\\\nQuezon City, Philippines \\\\\njbilagan@ateneo.edu}\n\\and\n\\IEEEauthorblockN{Co-Author Name}\n\\IEEEauthorblockA{\\textit{Affiliation}\\\\\nCity, Country \\\\\nemail@example.com}\n}\n\n\\maketitle\n\n\\begin{abstract}\nWrite the abstract here.\n\\end{abstract}\n\n\\begin{IEEEkeywords}\nkeyword one, keyword two, keyword three\n\\end{IEEEkeywords}\n\n\\input{sections/introduction}\n\\input{sections/method}\n\\input{sections/results}\n\\input{sections/discussion}\n\n\\bibliographystyle{IEEEtran}\n\\bibliography{refs,extra}  % refs.bib is synced from Zotero; extra.bib is hand-written\n\n\\end{document}\n",
+   "sections/method.tex": "\\section{Method}\n\n",
+   "sections/results.tex": "\\section{Results}\n\n",
+   "sections/discussion.tex": "\\section{Discussion}\n\n",
+   "sections/introduction.tex": "\\section{Introduction}\nCite Zotero items by their citation key, for example \\cite{knuth1984}.\n",
+   "refs.bib": "% Synced from Zotero. Set the collection under Zotero in the project menu.\n",
+   "extra.bib": "% Hand-written entries for sources that are not in Zotero.\n% Prefer adding sources to the Zotero collection instead.\n@book{knuth1984,\n  author    = {Knuth, Donald E.},\n  title     = {The {\\TeX}book},\n  publisher = {Addison-Wesley},\n  year      = {1984}\n}\n"
+  }
+ },
+ {
+  "id": "ieee-journal",
+  "label": "IEEE journal (IEEEtran, Computer Society layout)",
+  "fmt": "bibtex",
+  "files": {
+   "main.tex": "% IEEE Computer Society journal layout. For other IEEE journals use [journal] without compsoc.\n\\documentclass[10pt,journal,compsoc]{IEEEtran}\n\\usepackage[nocompress]{cite}\n\\usepackage{amsmath,amssymb}\n\\usepackage{graphicx}\n\\usepackage{booktabs}\n\\graphicspath{{figures/}}\n\n\\begin{document}\n\n\\title{Paper Title}\n\n\\author{Joben~Ilagan,~\\IEEEmembership{Member,~IEEE,}\n        and~Co-Author~Name\n\\IEEEcompsocitemizethanks{\\IEEEcompsocthanksitem J. Ilagan is with Ateneo de Manila University, Quezon City, Philippines.\\protect\\\\\nE-mail: jbilagan@ateneo.edu\n\\IEEEcompsocthanksitem Co-Author Name is with Affiliation.}}\n\n\\markboth{Journal Name,~Vol.~X, No.~Y, Month~2027}{Ilagan \\MakeLowercase{\\textit{et al.}}: Paper Title}\n\n\\IEEEtitleabstractindextext{%\n\\begin{abstract}\nWrite the abstract here.\n\\end{abstract}\n\n\\begin{IEEEkeywords}\nkeyword one, keyword two, keyword three\n\\end{IEEEkeywords}}\n\n\\maketitle\n\\IEEEdisplaynontitleabstractindextext\n\\IEEEpeerreviewmaketitle\n\n\\input{sections/introduction}\n\\input{sections/method}\n\\input{sections/results}\n\\input{sections/discussion}\n\n\\bibliographystyle{IEEEtran}\n\\bibliography{refs,extra}  % refs.bib is synced from Zotero; extra.bib is hand-written\n\n\\end{document}\n",
+   "sections/method.tex": "\\section{Method}\n\n",
+   "sections/results.tex": "\\section{Results}\n\n",
+   "sections/discussion.tex": "\\section{Discussion}\n\n",
+   "sections/introduction.tex": "\\section{Introduction}\nCite Zotero items by their citation key, for example \\cite{knuth1984}.\n",
+   "refs.bib": "% Synced from Zotero. Set the collection under Zotero in the project menu.\n",
+   "extra.bib": "% Hand-written entries for sources that are not in Zotero.\n% Prefer adding sources to the Zotero collection instead.\n@book{knuth1984,\n  author    = {Knuth, Donald E.},\n  title     = {The {\\TeX}book},\n  publisher = {Addison-Wesley},\n  year      = {1984}\n}\n"
+  }
+ },
+ {
+  "id": "acm",
+  "label": "ACM (acmart, sigconf; switch to acmsmall for journals)",
+  "fmt": "bibtex",
+  "files": {
+   "main.tex": "% sigconf = ACM conference proceedings. For journals use [acmsmall].\n% For double-blind review add: review,anonymous\n\\documentclass[sigconf]{acmart}\n\\usepackage{booktabs}\n\\graphicspath{{figures/}}\n\n\\setcopyright{none}\n\\acmConference[Conference '27]{Conference Name}{Month Day--Day, 2027}{City, Country}\n\n\\begin{document}\n\n\\title{Paper Title}\n\n\\author{Joben Ilagan}\n\\affiliation{%\n  \\institution{Ateneo de Manila University}\n  \\city{Quezon City}\n  \\country{Philippines}}\n\\email{jbilagan@ateneo.edu}\n\n\\author{Co-Author Name}\n\\affiliation{%\n  \\institution{Affiliation}\n  \\city{City}\n  \\country{Country}}\n\\email{email@example.com}\n\n\\begin{abstract}\nWrite the abstract here.\n\\end{abstract}\n\n\\keywords{keyword one, keyword two, keyword three}\n\n\\maketitle\n\n\\input{sections/introduction}\n\\input{sections/method}\n\\input{sections/results}\n\\input{sections/discussion}\n\n\\bibliographystyle{ACM-Reference-Format}\n\\bibliography{refs,extra}  % refs.bib is synced from Zotero; extra.bib is hand-written\n\n\\end{document}\n",
+   "sections/method.tex": "\\section{Method}\n\n",
+   "sections/results.tex": "\\section{Results}\n\n",
+   "sections/discussion.tex": "\\section{Discussion}\n\n",
+   "sections/introduction.tex": "\\section{Introduction}\nCite Zotero items by their citation key, for example \\cite{knuth1984}.\n",
+   "refs.bib": "% Synced from Zotero. Set the collection under Zotero in the project menu.\n",
+   "extra.bib": "% Hand-written entries for sources that are not in Zotero.\n% Prefer adding sources to the Zotero collection instead.\n@book{knuth1984,\n  author    = {Knuth, Donald E.},\n  title     = {The {\\TeX}book},\n  publisher = {Addison-Wesley},\n  year      = {1984}\n}\n"
+  }
+ },
+ {
+  "id": "springer-lncs",
+  "label": "Springer LNCS / LNNS / CCIS (llncs), e.g. HCII, ICICT",
+  "fmt": "bibtex",
+  "files": {
+   "main.tex": "\\documentclass[runningheads]{llncs}\n\\usepackage[T1]{fontenc}\n\\usepackage{graphicx}\n\\usepackage{booktabs}\n\\usepackage{amsmath,amssymb}\n\\usepackage[hidelinks]{hyperref}\n\\graphicspath{{figures/}}\n\n\\begin{document}\n\n\\title{Paper Title}\n\\titlerunning{Short Title}\n\n\\author{Joben Ilagan\\inst{1}\\orcidID{0000-0000-0000-0000} \\and\nCo-Author Name\\inst{2}}\n\\authorrunning{J. Ilagan et al.}\n\n\\institute{Ateneo de Manila University, Quezon City, Philippines\\\\\n\\email{jbilagan@ateneo.edu} \\and\nAffiliation, City, Country\\\\\n\\email{email@example.com}}\n\n\\maketitle\n\n\\begin{abstract}\nWrite the abstract here (150--250 words).\n\\keywords{keyword one \\and keyword two \\and keyword three}\n\\end{abstract}\n\n\\input{sections/introduction}\n\\input{sections/method}\n\\input{sections/results}\n\\input{sections/discussion}\n\n\\bibliographystyle{splncs04}\n\\bibliography{refs,extra}  % refs.bib is synced from Zotero; extra.bib is hand-written\n\n\\end{document}\n",
+   "sections/method.tex": "\\section{Method}\n\n",
+   "sections/results.tex": "\\section{Results}\n\n",
+   "sections/discussion.tex": "\\section{Discussion}\n\n",
+   "sections/introduction.tex": "\\section{Introduction}\nCite Zotero items by their citation key, for example \\cite{knuth1984}.\n",
+   "refs.bib": "% Synced from Zotero. Set the collection under Zotero in the project menu.\n",
+   "extra.bib": "% Hand-written entries for sources that are not in Zotero.\n% Prefer adding sources to the Zotero collection instead.\n@book{knuth1984,\n  author    = {Knuth, Donald E.},\n  title     = {The {\\TeX}book},\n  publisher = {Addison-Wesley},\n  year      = {1984}\n}\n"
+  }
+ },
+ {
+  "id": "elsevier",
+  "label": "Elsevier journal (elsarticle, author-year)",
+  "fmt": "bibtex",
+  "files": {
+   "main.tex": "% For numbered citations: drop authoryear and use elsarticle-num.\n\\documentclass[preprint,12pt,authoryear]{elsarticle}\n\\usepackage{amsmath,amssymb}\n\\usepackage{graphicx}\n\\usepackage{booktabs}\n\\usepackage[hidelinks]{hyperref}\n\\graphicspath{{figures/}}\n\n\\journal{Journal Name}\n\n\\begin{document}\n\n\\begin{frontmatter}\n\n\\title{Paper Title}\n\n\\author[ateneo]{Joben Ilagan\\corref{cor1}}\n\\ead{jbilagan@ateneo.edu}\n\\cortext[cor1]{Corresponding author}\n\\author[aff2]{Co-Author Name}\n\n\\affiliation[ateneo]{organization={Ateneo de Manila University},\n            city={Quezon City},\n            country={Philippines}}\n\\affiliation[aff2]{organization={Affiliation},\n            city={City},\n            country={Country}}\n\n\\begin{abstract}\nWrite the abstract here.\n\\end{abstract}\n\n\\begin{keyword}\nkeyword one \\sep keyword two \\sep keyword three\n\\end{keyword}\n\n\\end{frontmatter}\n\n\\input{sections/introduction}\n\\input{sections/method}\n\\input{sections/results}\n\\input{sections/discussion}\n\n\\bibliographystyle{elsarticle-harv}\n\\bibliography{refs,extra}  % refs.bib is synced from Zotero; extra.bib is hand-written\n\n\\end{document}\n",
+   "sections/method.tex": "\\section{Method}\n\n",
+   "sections/results.tex": "\\section{Results}\n\n",
+   "sections/discussion.tex": "\\section{Discussion}\n\n",
+   "sections/introduction.tex": "\\section{Introduction}\nCite Zotero items by their citation key, for example \\citep{knuth1984}.\n",
+   "refs.bib": "% Synced from Zotero. Set the collection under Zotero in the project menu.\n",
+   "extra.bib": "% Hand-written entries for sources that are not in Zotero.\n% Prefer adding sources to the Zotero collection instead.\n@book{knuth1984,\n  author    = {Knuth, Donald E.},\n  title     = {The {\\TeX}book},\n  publisher = {Addison-Wesley},\n  year      = {1984}\n}\n"
+  }
+ },
+ {
+  "id": "apa7",
+  "label": "APA 7 manuscript (apa7 class), for APA-style journals",
+  "fmt": "biblatex",
+  "files": {
+   "main.tex": "% man = manuscript for submission; jou = journal look; stu = student paper\n\\documentclass[man,12pt,floatsintext]{apa7}\n\\usepackage[american]{babel}\n\\usepackage{csquotes}\n\\usepackage[style=apa,backend=biber]{biblatex}\n\\addbibresource{refs.bib}   % synced from Zotero. Do not edit by hand.\n\\addbibresource{extra.bib}  % hand-written entries not in Zotero\n\\usepackage{booktabs}\n\\graphicspath{{figures/}}\n\n\\title{Paper Title}\n\\shorttitle{Short Title}\n\\authorsnames[1,2]{Joben Ilagan, Co-Author Name}\n\\authorsaffiliations{{Ateneo de Manila University}, {Affiliation}}\n\\authornote{Correspondence: Joben Ilagan, jbilagan@ateneo.edu}\n\n\\abstract{Write the abstract here.}\n\\keywords{keyword one, keyword two, keyword three}\n\n\\begin{document}\n\\maketitle\n\n\\input{sections/introduction}\n\\input{sections/method}\n\\input{sections/results}\n\\input{sections/discussion}\n\n\\printbibliography\n\\end{document}\n",
+   "sections/method.tex": "\\section{Method}\n\n",
+   "sections/results.tex": "\\section{Results}\n\n",
+   "sections/discussion.tex": "\\section{Discussion}\n\n",
+   "sections/introduction.tex": "\\section{Introduction}\nCite Zotero items by their citation key, for example \\parencite{knuth1984}.\n",
+   "refs.bib": "% Synced from Zotero. Set the collection under Zotero in the project menu.\n",
+   "extra.bib": "% Hand-written entries for sources that are not in Zotero.\n% Prefer adding sources to the Zotero collection instead.\n@book{knuth1984,\n  author    = {Knuth, Donald E.},\n  title     = {The {\\TeX}book},\n  publisher = {Addison-Wesley},\n  year      = {1984}\n}\n"
+  }
+ },
+ {
+  "id": "blank",
+  "label": "Blank document",
+  "fmt": "biblatex",
+  "files": {
+   "main.tex": "\\documentclass[11pt]{article}\n\\usepackage[T1]{fontenc}\n\\usepackage{lmodern}\n\\usepackage{graphicx}\n\\usepackage{amsmath}\n\\usepackage[hidelinks]{hyperref}\n\n\\title{Untitled}\n\\author{}\n\\date{\\today}\n\n\\begin{document}\n\\maketitle\n\nStart writing here.\n\n\\end{document}\n"
+  }
+ }
+]
