@@ -19,7 +19,7 @@ export function appUrl() {
 export async function signInWithGoogle() {
   await sb.auth.signInWithOAuth({
     provider: 'google',
-    options: { redirectTo: 'https://jgsom-requests.pages.dev/write-auth.html', queryParams: { hd: 'ateneo.edu', prompt: 'select_account' } },
+    options: { redirectTo: appUrl(), queryParams: { hd: 'ateneo.edu', prompt: 'select_account' } },
   })
 }
 
