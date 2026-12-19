@@ -8,6 +8,14 @@ ICCE26_URL = "https://icce2026.csse.canterbury.ac.nz/"
 
 PUBS = [
  # 2026
+ dict(year=2026, title="Render Studio: Self-Checking Charts and Videos over a Provenance-Tracked Query Layer for Philippine Public Data",
+      authors=[ME, "Gabrielle Anne Uy", "Jose Ramon Ilagan"],
+      venue="SSRN preprint. Under review at <i>SoftwareX</i>",
+      url="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7842379", urllabel="Free preprint (SSRN)",
+      url2="https://github.com/Ateneo-BUILD/render-studio", url2label="Source code (AGPL-3.0)"),
+ dict(year=2026, title="PH Data Commons: A Query Layer over Philippine Public Data That Traces Each Dataset to Its Original Publisher",
+      authors=[ME, "Gabrielle Anne Uy", "Jose Ramon Ilagan"], venue="SSRN working paper",
+      url="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7842400", urllabel="Free working paper (SSRN)"),
  dict(year=2026, title="From Instructor to Author: Vibe Coding as AI-Mediated Instructional Design in Higher Education",
       authors=[ME, "Gabrielle Anne Uy", "Jose Ramon Ilagan", "Francine De Asis"],
       venue=ICCE26, url=ICCE26_URL, urllabel="Conference"),
@@ -39,7 +47,7 @@ PUBS = [
  dict(year=2026, title="Design-Based Refinement of an LLM-Powered Conversational Learning Simulation for Customer Validation in Entrepreneurship Education",
       authors=[ME, "Jose Ramon Ilagan", "Lois Abigail To", "Gabrielle Anne Uy", "Maria Mercedes T. Rodrigo"],
       venue="SSRN preprint", doi="10.2139/ssrn.6520018", doilabel="Free preprint (SSRN)"),
- dict(year=2026, title="An LLM-Assisted Multi-Mode Web Scraping and Information Extraction Pipeline for Heterogeneous Public Web Data",
+ dict(year=2026, title="Coding Agents Built Our Public-Data Pipelines: An Audit of Build-Time Defects in Four Philippine Datasets",
       authors=[ME, "Jose Ramon Ilagan"], venue="SSRN preprint", doi="10.2139/ssrn.6366020", doilabel="Free preprint (SSRN)"),
  dict(year=2026, title="From Prompt to Pipeline: Why and How AI-Assisted Workflows Harden into Deterministic Systems",
       authors=[ME, "Gabrielle Anne Uy", "Jose Ramon Ilagan"], venue="SSRN preprint", doi="10.2139/ssrn.6358278", doilabel="Free preprint (SSRN)"),
@@ -51,7 +59,7 @@ PUBS = [
       authors=[ME, "Jose Ramon Ilagan"], venue="<i>International Journal of Advanced Computer Science and Applications</i> 17(2)",
       doi="10.14569/ijacsa.2026.0170207", doilabel="Open access (IJACSA)"),
  # 2025
- dict(year=2025, title="Reclaiming Human Learning in the Age of Generative AI: Reflections from Technology Entrepreneurship and Higher Education in the Philippines",
+ dict(year=2025, title="Building Generative AI into Disciplinary Courses: Employability Pressure and Higher Education in the Philippines",
       authors=[ME], venue="SSRN preprint", doi="10.2139/ssrn.5363301", doilabel="Free preprint (SSRN)"),
  dict(year=2025, title="Applied Optical Character Recognition and Large Language Models in Augmenting Manual Business Processes for Data Analytics in Traditional Small Businesses with Minimal Digital Adoption",
       authors=["Zachary Matthew Alabastro", ME, "Lois Abigail To", "Jose Ramon Ilagan"],

@@ -13,8 +13,13 @@ RESEARCH = [
         title="AI-assisted workflows that harden into fixed pipelines",
         text=("How AI-assisted work in a research lab moves from open-ended prompting to fixed, checked "
               "pipelines, and which controls make that work safe to run. I also use these pipelines to make "
-              "public explainer videos that are revised from viewer comments."),
-        papers=["10.1109/ms.2026.3716868", "10.2139/ssrn.6358278", "10.2139/ssrn.6366020",
+              "public explainer videos that are revised from viewer comments. With Ateneo BUILD I built "
+              "PH Data Commons, a query layer over Philippine public data that records the original publisher "
+              "of each dataset, and Render Studio, open-source software that turns its answers into charts "
+              "and videos and checks them before export."),
+        papers=["https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7842379",
+                "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7842400",
+                "10.1109/ms.2026.3716868", "10.2139/ssrn.6358278", "10.2139/ssrn.6366020",
                 "10.14569/ijacsa.2026.0170207"],
         videos=[("Why Katipunan traffic keeps getting worse (explainer, v4)", "rmaYzHz3bqs")],
     ),

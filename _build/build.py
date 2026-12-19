@@ -90,6 +90,8 @@ def links(p):
         out.append(f'<a href="https://doi.org/{esc(p["doi"])}">{label}</a>')
     if p.get("url"):
         out.append(f'<a href="{esc(p["url"])}">{esc(p["urllabel"])}</a>')
+    if p.get("url2"):
+        out.append(f'<a href="{esc(p["url2"])}">{esc(p["url2label"])}</a>')
     return " ".join(f"<span>{x}</span>" for x in out)
 
 def pub_item(p):
@@ -109,7 +111,7 @@ with open(os.path.join(OUT, "CNAME"), "w") as f: f.write("jobenilagan.com\n")
 # Home page
 spec2 = importlib.util.spec_from_file_location("content", os.path.join(here, "content.py"))
 content = importlib.util.module_from_spec(spec2); spec2.loader.exec_module(content)
-BY_DOI = {p["doi"]: p for p in data.PUBS if p.get("doi")}
+BY_DOI = {(p.get("doi") or p.get("url")): p for p in data.PUBS if p.get("doi") or p.get("url")}
 
 def pub_href(p):
     return f'/papers/{p["page"]}/' if p.get("page") else (f'https://doi.org/{p["doi"]}' if p.get("doi") else p.get("url"))
