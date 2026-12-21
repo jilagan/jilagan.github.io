@@ -51,7 +51,7 @@ RESEARCH = [
 # Each entry is built from _build/simulators/<slug>.html to /simulators/<slug>/.
 # It also needs <slug>-tutorial.html, <slug>-code.zip and the tutorial images in img/.
 SIMULATORS = [
-    dict(slug="talent-policy-pricing", title="Talent policy and pricing simulator",
+    dict(slug="talent-policy-pricing", doi="10.5281/zenodo.25505485", title="Talent policy and pricing simulator",
          desc=("Interactive simulation of grow-or-go and grow-and-retain talent policies under hourly, "
                "fixed-fee and retainer pricing as AI takes over junior work."),
          paper="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7852400"),

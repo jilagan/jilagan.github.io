@@ -265,7 +265,7 @@ for s in content.SIMULATORS:
          f'<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n{SIM_STYLE}')
     bar = '<p class="sitebar"><a href="/">Joseph Benjamin R. Ilagan</a> / <a href="/#projects">Projects</a></p>\n'
     ref = (f'<p class="paperref">This simulator accompanies the working paper by {esc(", ".join(p["authors"]))} ({p["year"]}), '
-           f'<a href="{esc(pub_href(p))}">{esc(p["title"])}</a>. New here? <a href="{path}tutorial/">Follow the step-by-step tutorial</a>.</p>\n')
+           f'<a href="{esc(pub_href(p))}">{esc(p["title"])}</a>. New here? <a href="{path}tutorial/">Follow the step-by-step tutorial</a>. Code: <a href="https://doi.org/{s["doi"]}">doi.org/{s["doi"]}</a>.</p>\n')
     for old, new in (("</head>", h + "</head>"), ("<main>\n", "<main>\n" + bar), ('<div class="find" id="finding">', ref + '<div class="find" id="finding">')):
         assert src.count(old) == 1, (s["slug"], old, src.count(old))
         src = src.replace(old, new)
