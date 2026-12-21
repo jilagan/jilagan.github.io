@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talent policy and pricing simulator</title>
+<meta name="description" content="Illustrative simulation of grow-or-go versus grow-and-retain talent policies under hourly, fixed-fee and retainer pricing as AI absorbs junior work.">
+<meta name="color-scheme" content="light dark">
+<style>
+:root{--bg:light-dark(#f6f5f2,#16181c);--card:light-dark(#ffffff,#1f2228);--ink:light-dark(#1b1b1b,#ecebe8);--mute:light-dark(#5f5d58,#a9a7a2);--line:light-dark(#dedbd5,#33363d);--grid:light-dark(#ebe8e2,#2a2d33);--accent:#c8371e;
+--hourly:#257de0;--fixed:#f47230;--retainer:#00b894}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}h2{font-size:17px;margin:0 0 2px}.sub{color:var(--mute);margin:0 0 6px;font-size:13px}
+.tag{display:inline-block;background:var(--accent);color:#fff;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:3px;margin-bottom:10px}
+.lede{max-width:760px;margin:6px 0 20px}
+.grid{display:grid;grid-template-columns:300px 1fr;gap:18px}@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:1000px){.charts{grid-template-columns:1fr}}
+label{display:block;font-size:13px;margin:10px 0 2px}label span{float:right;color:var(--mute);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--accent)}
+button{font:inherit;font-size:13px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:4px;padding:6px 12px;cursor:pointer;margin-top:12px}
+button.ghost{background:transparent;color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;margin:8px 0 4px;color:var(--ink)}.legend i{display:inline-block;width:22px;height:0;border-top:2px solid;vertical-align:middle;margin-right:5px}
+svg{width:100%;height:auto;display:block;overflow:visible}svg text{fill:var(--mute);font-size:11px}
+.tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.12);display:none;z-index:9;min-width:170px}
+.tip b{display:block;margin-bottom:3px}.tip div{display:flex;justify-content:space-between;gap:12px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums}
+.find{margin:18px 0;padding:14px 16px;border-left:3px solid var(--accent);background:var(--card)}
+.small{font-size:12px;color:var(--mute)}a{color:inherit}
+section{margin-top:22px}
+</style>
+</head>
+<body>
+<main>
+<div class="tag">Illustrative simulation · not calibrated to any firm</div>
+<h1>Talent policy and pricing as AI absorbs junior work</h1>
+<p class="lede">A 1,000-person professional services firm runs one of two talent policies under one of three pricing models for 20 years while AI takes over a growing share of junior production work. Move the sliders to change the assumptions. Every chart shows simulated output.</p>
+<div class="find" id="finding"></div>
+<div class="grid">
+<div class="card" id="controls">
+<h2>Assumptions</h2>
+<p class="sub">Base values are the defaults in the paper. Ranges match the Monte Carlo.</p>
+<div id="sliders"></div>
+<button class="ghost" id="reset">Reset to base case</button>
+</div>
+<div>
+<div class="legend" id="legend"></div>
+<div class="charts">
+<div class="card"><h2>Operating margin</h2><p class="sub">Profit as a share of revenue, by year</p><svg id="cMargin" viewBox="0 0 420 240"></svg></div>
+<div class="card"><h2>Share of demand the firm can staff</h2><p class="sub">Limited by senior and mid-level capacity. Same for all pricing models</p><svg id="cServed" viewBox="0 0 420 240"></svg></div>
+<div class="card"><h2>Experienced staff against need</h2><p class="sub">Mid-level and senior staff on hand as a share of what the work needs. Same for all pricing models</p><div class="legend" id="senLegend"></div><svg id="cSenior" viewBox="0 0 420 240"></svg></div>
+<div class="card"><h2>20-year value</h2><p class="sub">Discounted profit plus exit value, USD millions</p><svg id="cValue" viewBox="0 0 420 240"></svg></div>
+</div>
+</div>
+</div>
+<section class="card">
+<h2>Monte Carlo sensitivity</h2>
+<p class="sub">Draws every assumption with a range uniformly from that range (the compounding, vicious loop, talent pool and development sliders stay at their set values), draws the grow-and-retain pay premium, training and mentoring costs, and scales attrition by 0.75 to 1.25 for both policies. Seeded, so results repeat.</p>
+<label>Runs <span id="nOut">2,000</span><input type="range" id="nRuns" min="200" max="5000" step="200" value="2000"></label>
+<button id="runMc">Run Monte Carlo</button> <span class="small" id="mcStatus"></span>
+<div class="charts" style="margin-top:14px">
+<div><h2>Share of runs where each option has the highest value</h2><svg id="cBest" viewBox="0 0 420 240"></svg></div>
+<div><h2>Year-20 operating margin across runs</h2><p class="sub">Bar spans the 10th to 90th percentile, dot is the median</p><svg id="cRange" viewBox="0 0 420 240"></svg></div>
+</div>
+<div id="mcText" style="margin-top:12px"></div>
+</section>
+<section class="card">
+<h2>Model in brief</h2>
+<p>Three staff levels (junior, mid, senior) move each year through attrition and promotion. AI follows an S-curve and takes over junior production hours. Each AI-produced hour adds verification work for mids and seniors. Under grow or go, juniors who are passed over leave, and the firm hires juniors and promotes staff only for the work it could staff the year before, so it shrinks to fit its capacity. Under grow and retain, attrition is lower, pay carries a premium, training and mentoring cost more, and junior intake is set so the pipeline can fill mid and senior need three years ahead. Mids and seniors the firm cannot grow must be hired from the market, which supplies a limited number each year at a premium. The firm hires them only up to the share of demand it can actually staff. When the firm lacks seniors or mids, it can staff only part of the demand and loses that revenue.</p>
+<p>Hourly pricing bills the hours worked, so AI cuts junior revenue directly. Fixed fees hold the price but clients claw back part of the AI savings at each re-bid. Retainers claw back less, but clients pay for continuity and leave when senior attrition is high. Value is discounted profit over 20 years plus a multiple of year-20 profit.</p>
+<p>Three compounding effects are off in the base case. A tenure premium raises price or win rate when senior attrition is low. Client relationships add demand growth under the same condition. Reputation loss removes part of any demand the firm could not staff from all later years. In the base case, grow and retain with a retainer becomes the most valuable option at a tenure premium of about 5%, or at about 3.7 points of extra yearly growth. Reputation loss alone never flips the ranking. Two more sliders add the vicious loop of turned-down business: overhead the firm keeps when it turns work down, and a cap that pays for development only from last year's profit. With all overhead kept, the tenure premium needed falls to about 2.8%.</p>
+<p>The industry talent pool is also off in the base case. When it is on, the supply of experienced hires follows the number of juniors the industry took on six years earlier, so fewer are available and they cost more when most firms cut junior hiring.</p>
+</section>
+<section class="card">
+<h2>Base-case assumptions and sources</h2>
+<table id="assump"><thead><tr><th>Assumption</th><th class="n">Base</th><th class="n">Range</th><th>Basis</th></tr></thead><tbody></tbody></table>
+<p class="small" style="margin-top:10px">Values marked "assumption" are set by the authors for illustration. The simulation shows how the mechanisms interact. It does not forecast any firm's results.</p>
+</section>
+<section class="card">
+<h2>Sources</h2>
+<ul class="small" style="color:var(--ink)">
+<li>von Gamm, C. (2026). The broken talent pyramid: who will be tomorrow's senior consultants? <a href="https://www.von-gamm.com/2026/12/the-broken-talent-pyramid-who-will-be-tomorrows-senior-consultants/">von-gamm.com</a></li>
+<li>Maister, D. H. (1993). <i>Managing the Professional Service Firm</i>. Free Press.</li>
+<li>Brynjolfsson, E., &amp; Petropoulos, G. (2026). Pricing consulting services in the age of agentic AI. <a href="https://digitaleconomy.stanford.edu/app/uploads/2026/08/AI_Agents_and_Consulting_Service_Pricing.pdf">Stanford Digital Economy Lab</a></li>
+<li>Zhang, M. B. (2026). The broken job ladder: AI, vanishing apprenticeships, and the role of universities. <a href="https://www.miaobenzhang.com/BrokenLadder.pdf">Working paper</a></li>
+<li>Akin, M. S. (2026). The apprenticeship externality. <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6809082">SSRN 6809082</a></li>
+<li>Autor, D., &amp; Thompson, N. (2025). Expertise. <i>Journal of the European Economic Association</i>.</li>
+<li>Galanter, M., &amp; Palay, T. (1991). <i>Tournament of Lawyers</i>. University of Chicago Press.</li>
+<li>Malos, S. B., &amp; Campion, M. A. (1995). An options-based model of career mobility in professional service firms. <i>Academy of Management Review</i>, 20(3).</li>
+</ul>
+</section>
+</main>
+<div class="tip" id="tip"></div>
+<script>
+// Talent policy x pricing model simulator. Illustrative, not calibrated to any one firm.
+// Annual steps, real terms. Units: USD, FTE, hours.
+(function (root) {
+  const DEFAULTS = {
+    years: 20,
+    hours: 1500,                 // billable hours per FTE per year
+    J0: 500, M0: 300, S0: 200,   // starting staff (von Gamm 2026 example: 1,000 staff, 500 juniors)
+    growth: 0.04,                // demand growth per year
+    // AI adoption: share of junior production done by AI, logistic in time
+    aiMax: 0.7, aiSpeed: 0.6, aiMid: 5, ai0: 0.05,
+    verify: 0.15,                // extra judgment hours per AI-produced hour (verification burden)
+    aiCostPerHour: 10,           // AI cost per production hour it replaces
+    // rates and salaries (rule of thirds: revenue ~ 3x salaries, Maister 1993)
+    rateJ: 90, rateM: 170, rateS: 280,
+    salJ: 40000, salM: 80000, salS: 160000,
+    overhead: 1.0,               // overhead as multiple of salary cost
+    // pricing
+    ffErosion: 0.5,              // share of AI production savings clients claw back under fixed fee
+    rtErosion: 0.25,             // same under retainer
+    rtContinuity: 2.0,           // retainer revenue lost per point of senior attrition above 5%
+    apprenticeBill: 0.5,         // billable share of juniors above production need (hourly only)
+    // senior market
+    lateralCap: 0.10,            // laterals available per year as share of senior need
+    lateralPremium: 1.4,         // lateral salary multiple
+    hireCost: 0.2,               // recruitment cost as share of first-year salary
+    turnoverCost: 0.5,           // ramp-up and lost client knowledge per leaver, as share of salary (scaled by level below)
+    discount: 0.10,
+    // compounding effects (off in the base case)
+    repFeedback: 0,
+    fixedOverhead: 0,            // share of overhead sized to the full market the firm covers, kept when it turns work down
+    devBudget: 0,                // if > 0, development spending (juniors above production need, training, mentoring) is capped at this share of last year's profit              // share of unmet demand that is lost for good each year (reputation)
+    relGrowth: 0,                // extra demand growth per year from long client relationships, at retain-level senior attrition
+    tenurePremium: 0,            // price or win-rate premium from senior tenure, at retain-level senior attrition
+    // industry talent pool (off in the base case): experienced hires come from juniors the whole industry trained years earlier
+    poolSens: 0,                 // 0 = fixed lateral supply; 1 = lateral supply moves one for one with industry junior intake
+    industryGoShare: 0.8,        // share of the industry that runs grow or go and hires juniors only for production need
+    poolLag: 6,                  // years from junior intake to experienced-hire supply
+    exitMultiple: 8,             // run-rate profit multiple for value at the horizon
+    // policies
+    policies: {
+      go:     { label: 'Grow or go',      aJ: 0.20, aM: 0.15, aS: 0.08, pJM: 0.25, pMS: 0.12, premium: 0.00, training: 0.03, mentoring: 0.00, pipeline: false },
+      retain: { label: 'Grow and retain', aJ: 0.08, aM: 0.07, aS: 0.05, pJM: 0.25, pMS: 0.12, premium: 0.08, training: 0.10, mentoring: 0.05, pipeline: true },
+    },
+    pricing: { hourly: 'Hourly', fixed: 'Fixed fee', retainer: 'Retainer' },
+  };
+
+  function ai(p, t) {
+    const L = (x) => 1 / (1 + Math.exp(-p.aiSpeed * (x - p.aiMid)));
+    return p.ai0 + (p.aiMax - p.ai0) * (L(t) - L(0)) / (1 - L(0));
+  }
+
+  function simulate(params, policyKey, pricingKey) {
+    const p = Object.assign({}, DEFAULTS, params);
+    const pol = Object.assign({}, DEFAULTS.policies[policyKey], (params.policyOverrides || {})[policyKey]);
+    const h = p.hours;
+    // baseline work per year at t=0 (staff fully used)
+    const prod0 = p.J0 * h, jm0 = p.M0 * h, js0 = p.S0 * h;
+    const baseRevProd = prod0 * p.rateJ;
+    const baseRev = baseRevProd + jm0 * p.rateM + js0 * p.rateS;
+    let J = p.J0, M = p.M0, S = p.S0;
+    const yieldJS = (pol.pJM / (pol.pJM + pol.aJ)) * (pol.pMS / (pol.pMS + pol.aM));
+    const out = [];
+    let npv = 0;
+    let prevProfit = baseRev * 0.25;
+    // 0 at grow-or-go senior attrition (8%), 1 at grow-and-retain (5%)
+    const tenureIdx = Math.max(0, (0.08 - pol.aS) / 0.03);
+    let rep = 1;
+    let servedPrev = 1;
+    const needAt = (t) => {
+      const d = Math.pow(1 + p.growth + p.relGrowth * tenureIdx, t) * rep, a = ai(p, t);
+      const prod = prod0 * d, aiHours = prod * a;
+      return {
+        a, d, aiHours,
+        J: prod * (1 - a) / h,
+        M: (jm0 * d + aiHours * p.verify * 0.6) / h,
+        S: (js0 * d + aiHours * p.verify * 0.4) / h / (1 - pol.mentoring),
+      };
+    };
+    // industry junior intake relative to t=0: grow-or-go firms cut intake as AI takes junior work; the rest keep it
+    const pool = (t) => {
+      const tt = Math.max(0, t - p.poolLag);
+      const intake = p.industryGoShare * (1 - ai(p, tt)) / (1 - p.ai0) + (1 - p.industryGoShare);
+      return Math.max(0.05, 1 - p.poolSens * (1 - intake));
+    };
+    for (let t = 1; t <= p.years; t++) {
+      // flows from last year's stocks
+      const leaveJ = J * pol.aJ, leaveM = M * pol.aM, leaveS = S * pol.aS;
+      let upJM = J * pol.pJM, upMS = M * pol.pMS;
+      const need = needAt(t);
+      const cap = pol.pipeline ? 1.1 : 1.0; // grow and retain keeps a 10% bench; grow or go promotes only into open slots
+      // promotions fill only roles on work the firm can staff
+      upMS = Math.min(upMS, Math.max(0, cap * need.S * servedPrev - (S - leaveS)));
+      upJM = Math.min(upJM, Math.max(0, cap * need.M * servedPrev - (M - leaveM - upMS)));
+      // under grow or go, passed-over juniors leave (up or out); under grow and retain they stay
+      const outJ = pol.pipeline ? 0 : Math.max(0, J * pol.pJM - upJM);
+      J = J - leaveJ - upJM - outJ; M = M - leaveM + upJM - upMS; S = S - leaveS + upMS;
+      // junior intake
+      let hireJ = Math.max(0, need.J * servedPrev - J);
+      if (pol.pipeline) {
+        const fut = needAt(t + 3);
+        const gEff = p.growth + p.relGrowth * tenureIdx; const inflowM = fut.M * (pol.aM + gEff) + fut.S * (pol.aS + gEff);
+        let want = Math.max(hireJ, inflowM / (pol.pJM / (pol.pJM + pol.aJ)));
+        if (p.devBudget > 0) {
+          // development is paid from surplus: extra juniors, training and mentoring cannot exceed the budget
+          const budget = p.devBudget * Math.max(0, prevProfit);
+          const fixedDev = J * p.salJ * pol.training + S * p.salS * pol.mentoring;
+          const perJ = p.salJ * (1 + pol.premium + p.overhead + pol.training);
+          const extraNow = Math.max(0, J - need.J);
+          const maxExtra = Math.max(0, (budget - fixedDev) / perJ);
+          want = Math.min(want, Math.max(hireJ, need.J + maxExtra - J + 0 * extraNow));
+        }
+        hireJ = Math.max(hireJ, want);
+      }
+      J += hireJ;
+      // experienced hires: mids and seniors from the market, capped and at a premium
+      // experienced hires are bought only up to the share of demand the firm can actually staff,
+      // since a lateral at one level adds no revenue while another level is the binding constraint
+      // a thinner industry pool means fewer laterals and a higher premium for them
+      const pl = pool(t), lc = p.lateralCap * pl, lp = 1 + (p.lateralPremium - 1) / pl;
+      const reach = Math.min(1, (M + lc * need.M) / need.M, (S + lc * need.S) / need.S);
+      const latM = Math.max(0, Math.min(reach * need.M - M, lc * need.M)); M += latM;
+      const lat = Math.max(0, Math.min(reach * need.S - S, lc * need.S)); S += lat;
+      const gapS = Math.max(0, need.S - S);
+      const hireM = latM;
+      const served = Math.min(1, S / need.S, M / need.M); // share of demand the firm can staff
+      // revenue
+      const d = need.d, a = need.a;
+      let rev;
+      if (pricingKey === 'hourly') {
+        const prodBill = Math.min(J, need.J) * h * p.rateJ + Math.max(0, J - need.J) * h * p.apprenticeBill * p.rateJ;
+        rev = prodBill + need.M * h * p.rateM + need.S * (1 - pol.mentoring) * h * p.rateS;
+      } else if (pricingKey === 'fixed') {
+        rev = baseRev * d - p.ffErosion * a * baseRevProd * d;
+      } else {
+        const cont = Math.max(0, 1 - p.rtContinuity * Math.max(0, pol.aS - 0.05));
+        rev = (baseRev * d - p.rtErosion * a * baseRevProd * d) * cont;
+      }
+      rev *= served * (1 + p.tenurePremium * tenureIdx);
+      // costs
+      const prem = 1 + pol.premium;
+      const sal = (J * p.salJ + (M - latM) * p.salM + (S - lat) * p.salS) * prem + latM * p.salM * (1 + (lp - 1) / 2) + lat * p.salS * lp;
+      const train = J * p.salJ * pol.training;
+      const recruit = (hireJ * p.salJ + hireM * p.salM * 1.5 + lat * p.salS * lp * 1.5) * p.hireCost;
+      const aiCost = need.aiHours * served * p.aiCostPerHour;
+      const churn = p.turnoverCost * (leaveJ * p.salJ * 0.5 + leaveM * p.salM * 1.0 + leaveS * p.salS * 1.5);
+      const baseSal = J * p.salJ + M * p.salM + S * p.salS;
+      const fullSal = need.J * p.salJ + need.M * p.salM + need.S * p.salS;
+      const cost = sal + p.overhead * ((1 - p.fixedOverhead) * baseSal + p.fixedOverhead * Math.max(baseSal, fullSal)) + train + recruit + aiCost + churn;
+      const profit = rev - cost;
+      prevProfit = profit;
+      rep *= 1 - p.repFeedback * (1 - served);
+      servedPrev = served;
+      npv += profit / Math.pow(1 + p.discount, t);
+      out.push({ t, a, J, M, S, hireJ, lat, gapS, served, rev, cost, profit, margin: profit / rev, seniorCover: S / need.S, needS: need.S, needM: need.M, needJ: need.J, latS: lat, latM, pool: pl });
+    }
+    const last = out[out.length - 1];
+    const value = npv + Math.max(0, last.profit) * p.exitMultiple / Math.pow(1 + p.discount, p.years);
+    return { series: out, npv, value, policy: pol.label, pricing: DEFAULTS.pricing[pricingKey], yieldJS };
+  }
+
+  function runAll(params) {
+    const res = {};
+    for (const pk of Object.keys(DEFAULTS.policies)) for (const pr of Object.keys(DEFAULTS.pricing)) res[pk + '|' + pr] = simulate(params || {}, pk, pr);
+    return res;
+  }
+
+  const api = { DEFAULTS, simulate, runAll, ai };
+  if (typeof module !== 'undefined') module.exports = api; else root.TalentSim = api;
+})(this);
+
+const S = TalentSim, D = S.DEFAULTS;
+const COMBOS = [];
+for (const pol of ['go','retain']) for (const pr of ['hourly','fixed','retainer']) COMBOS.push({key:pol+'|'+pr, pol, pr});
+const COL = {hourly:'var(--hourly)', fixed:'var(--fixed)', retainer:'var(--retainer)'};
+const DASH = {go:'6 4', retain:''};
+const NAME = k => { const [a,b] = k.split('|'); return D.policies[a].label + ', ' + D.pricing[b].toLowerCase(); };
+const SL = [
+ ['aiMax','Peak share of junior work done by AI',0.4,0.9,0.01,v=>Math.round(v*100)+'%','von Gamm (2026), citing Reuters, reports 30 to 50% cuts in junior hiring; peak automation is an assumption'],
+ ['aiMid','Year AI adoption reaches its midpoint',3,8,0.5,v=>'year '+v,'Assumption'],
+ ['aiSpeed','Speed of AI adoption',0.3,1,0.05,v=>v.toFixed(2),'Assumption (logistic slope)'],
+ ['verify','Review hours per AI-produced hour',0.05,0.3,0.01,v=>v.toFixed(2),'Assumption; verification burden argued in Autor & Thompson (2025)'],
+ ['growth','Demand growth per year',0,0.06,0.005,v=>(v*100).toFixed(1)+'%','Assumption'],
+ ['ffErosion','Fixed fee: share of AI savings clients claw back',0.3,0.7,0.01,v=>Math.round(v*100)+'%','Brynjolfsson & Petropoulos (2026) on pressure to pass savings to clients; level is an assumption'],
+ ['rtErosion','Retainer: share of AI savings clients claw back',0.1,0.4,0.01,v=>Math.round(v*100)+'%','Assumption; lower than fixed fee because retainers price access'],
+ ['rtContinuity','Retainer revenue lost per point of senior attrition above 5%',1,3,0.1,v=>v.toFixed(1)+'×','Assumption'],
+ ['lateralCap','Experienced hires available each year (share of need)',0.05,0.15,0.005,v=>Math.round(v*100)+'%','Zhang (2026) on poaching and scarce seniors; level is an assumption'],
+ ['lateralPremium','Pay multiple for experienced hires',1.2,1.6,0.05,v=>v.toFixed(2)+'×','Assumption'],
+ ['aiCostPerHour','AI cost per production hour replaced (USD)',5,20,1,v=>'$'+v,'Assumption'],
+ ['turnoverCost','Cost of each leaver (share of salary)',0.25,1,0.05,v=>v.toFixed(2),'Assumption'],
+ ['hireCost','Recruiting cost (share of first-year pay)',0.1,0.3,0.01,v=>v.toFixed(2),'Assumption'],
+ ['exitMultiple','Exit multiple on year-20 profit',6,12,0.5,v=>v+'×','Assumption'],
+ ['discount','Discount rate',0.06,0.14,0.005,v=>(v*100).toFixed(1)+'%','Assumption'],
+ ['tenurePremium','Compounding: price or win-rate premium from senior tenure',0,0.15,0.005,v=>(v*100).toFixed(1)+'%','Off in base case. Applies in full at grow-and-retain senior attrition, none at grow-or-go',true],
+ ['relGrowth','Compounding: extra yearly growth from long client relationships',0,0.05,0.001,v=>(v*100).toFixed(1)+' pts','Off in base case. Same scaling as above',true],
+ ['repFeedback','Compounding: share of unmet demand lost for good each year',0,1,0.05,v=>Math.round(v*100)+'%','Off in base case. Reputation loss when the firm cannot staff work',true],
+ ['fixedOverhead','Vicious loop: share of overhead kept when work is turned down',0,1,0.05,v=>Math.round(v*100)+'%','Off in base case. Offices, partners and systems sized to the market the firm covers',true],
+ ['poolSens','Industry talent pool: how far lateral supply follows industry junior intake',0,1,0.05,v=>v===0?'off':Math.round(v*100)+'%','Off in base case. When most firms stop training juniors, fewer experienced hires exist years later and they cost more',true],
+ ['industryGoShare','Industry talent pool: share of the industry running grow or go',0,1,0.05,v=>Math.round(v*100)+'%','Used only when the talent pool is on. 100% with deep AI approximates an industry of one-person firms',true],
+ ['devBudget','Development paid from surplus: cap as share of last year\'s profit (0 = no cap)',0,1,0.05,v=>v===0?'off':Math.round(v*100)+'%','Off in base case. Caps grow-and-retain extra juniors, training and mentoring',true],
+];
+const FIXED = [
+ ['Starting staff (junior / mid / senior)','500 / 300 / 200','','von Gamm (2026) worked example of a 1,000-person firm'],
+ ['Billing rates (USD per hour)','90 / 170 / 280','','Rule of thirds, revenue about 3× pay (Maister 1993)'],
+ ['Salaries (USD per year)','40k / 80k / 160k','','Rule of thirds (Maister 1993)'],
+ ['Grow or go attrition (J / M / S)','20% / 15% / 8%','×0.75 to 1.25','Gives about 25% of a cohort reaching senior; von Gamm (2026) cites about 20%'],
+ ['Grow and retain attrition (J / M / S)','8% / 7% / 5%','×0.75 to 1.25','Gives about 48% of a cohort reaching senior; von Gamm (2026) cites about 50%'],
+ ['Promotion rates (J→M / M→S)','25% / 12%','','Assumption; same for both policies'],
+ ['Grow and retain pay premium, training, mentoring','8%, 10%, 5% of senior time','4–12%, 5–15%, 2–8%','Assumption'],
+];
+const state = {}; for (const s of SL) state[s[0]] = D[s[0]];
+const fmtSl = s => s[5](state[s[0]]);
+const sl = document.getElementById('sliders');
+for (const s of SL) {
+  const l = document.createElement('label');
+  l.innerHTML = s[1] + ' <span id="v_'+s[0]+'"></span><input type="range" min="'+s[2]+'" max="'+s[3]+'" step="'+s[4]+'" value="'+state[s[0]]+'" id="s_'+s[0]+'">';
+  sl.appendChild(l);
+  l.querySelector('input').addEventListener('input', e => { state[s[0]] = +e.target.value; render(); });
+}
+document.getElementById('reset').onclick = () => { for (const s of SL) { state[s[0]] = D[s[0]]; document.getElementById('s_'+s[0]).value = D[s[0]]; } render(); };
+// assumptions table
+const tb = document.querySelector('#assump tbody');
+for (const s of SL) tb.insertAdjacentHTML('beforeend', '<tr><td>'+s[1]+'</td><td class="n">'+s[5](D[s[0]])+'</td><td class="n">'+s[5](s[2])+' to '+s[5](s[3])+'</td><td>'+s[6]+'</td></tr>');
+for (const f of FIXED) tb.insertAdjacentHTML('beforeend', '<tr><td>'+f[0]+'</td><td class="n">'+f[1]+'</td><td class="n">'+f[2]+'</td><td>'+f[3]+'</td></tr>');
+// legend
+document.getElementById('legend').innerHTML = COMBOS.map(c => '<span><i style="border-color:'+COL[c.pr]+';border-top-style:'+(c.pol==='go'?'dashed':'solid')+'"></i>'+NAME(c.key)+'</span>').join('');
+const tip = document.getElementById('tip');
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+const W=420,H=240,M={l:44,r:12,t:10,b:26};
+function ticks(lo,hi,n){ const step = Math.pow(10, Math.floor(Math.log10((hi-lo)/n))); const err = (hi-lo)/n/step; const m = err>=7.5?10:err>=3.5?5:err>=1.5?2:1; const st = m*step; const out=[]; for (let v=Math.ceil(lo/st)*st; v<=hi+1e-9; v+=st) out.push(+v.toFixed(10)); return out; }
+function lineChart(id, lines, yfmt, opts={}){
+  const svg = document.getElementById(id); svg.innerHTML='';
+  const xs = lines[0].pts.map(p=>p[0]);
+  let lo = opts.lo ?? Math.min(...lines.flatMap(l=>l.pts.map(p=>p[1]))), hi = opts.hi ?? Math.max(...lines.flatMap(l=>l.pts.map(p=>p[1])));
+  if (opts.zero) lo = Math.min(0, lo);
+  const pad=(hi-lo)*0.06||1; if (opts.lo===undefined) lo-=pad; if (opts.hi===undefined) hi+=pad;
+  const X = t => M.l + (t - xs[0])/(xs[xs.length-1]-xs[0])*(W-M.l-M.r), Y = v => H-M.b - (v-lo)/(hi-lo)*(H-M.t-M.b);
+  for (const v of ticks(lo,hi,4)) { el('line',{x1:M.l,x2:W-M.r,y1:Y(v),y2:Y(v),stroke:'var(--grid)'},svg); const t=el('text',{x:M.l-6,y:Y(v)+3,'text-anchor':'end'},svg); t.textContent=yfmt(v); }
+  if (lo<0&&hi>0) el('line',{x1:M.l,x2:W-M.r,y1:Y(0),y2:Y(0),stroke:'var(--mute)','stroke-width':1},svg);
+  for (const t of [1,5,10,15,20].filter(t=>t<=xs[xs.length-1])) { const tx=el('text',{x:X(t),y:H-8,'text-anchor':'middle'},svg); tx.textContent='Yr '+t; }
+  for (const l of lines) el('path',{d:l.pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(''),fill:'none',stroke:l.color,'stroke-width':l.width||2,'stroke-dasharray':l.dash||'','stroke-linejoin':'round',opacity:l.opacity||1},svg);
+  const cross = el('line',{y1:M.t,y2:H-M.b,stroke:'var(--mute)','stroke-width':1,visibility:'hidden'},svg);
+  const hit = el('rect',{x:M.l,y:M.t,width:W-M.l-M.r,height:H-M.t-M.b,fill:'transparent'},svg);
+  hit.addEventListener('mousemove', e => {
+    const r = svg.getBoundingClientRect(); const px = (e.clientX - r.left)/r.width*W;
+    let i = Math.round((px-M.l)/(W-M.l-M.r)*(xs.length-1)); i = Math.max(0,Math.min(xs.length-1,i));
+    cross.setAttribute('x1',X(xs[i])); cross.setAttribute('x2',X(xs[i])); cross.setAttribute('visibility','visible');
+    tip.innerHTML = '<b>Year '+xs[i]+'</b>' + lines.filter(l=>l.label).map(l=>'<div><span><i style="display:inline-block;width:10px;height:2px;background:'+l.color+';vertical-align:middle;margin-right:5px"></i>'+l.label+'</span><span>'+yfmt(l.pts[i][1], true)+'</span></div>').join('');
+    tip.style.display='block'; tip.style.left=Math.min(e.clientX+14, innerWidth-260)+'px'; tip.style.top=(e.clientY+14)+'px';
+  });
+  hit.addEventListener('mouseleave', ()=>{ tip.style.display='none'; cross.setAttribute('visibility','hidden'); });
+}
+function barChart(id, items, fmt, opts={}){
+  const svg = document.getElementById(id); svg.innerHTML='';
+  const hi = opts.hi ?? Math.max(...items.map(d=>d.hi ?? d.v))*1.08, lo = opts.lo ?? Math.min(0, ...items.map(d=>d.lo ?? d.v));
+  const L=150, X = v => L + (v-lo)/(hi-lo)*(W-L-40), bh = (H-M.t-M.b)/items.length;
+  for (const v of ticks(lo,hi,4)) { el('line',{x1:X(v),x2:X(v),y1:M.t,y2:H-M.b,stroke:'var(--grid)'},svg); const t=el('text',{x:X(v),y:H-8,'text-anchor':'middle'},svg); t.textContent=fmt(v); }
+  if (lo<0) el('line',{x1:X(0),x2:X(0),y1:M.t,y2:H-M.b,stroke:'var(--mute)'},svg);
+  items.forEach((d,i)=>{
+    const y = M.t + i*bh + bh*0.22, h = bh*0.56;
+    const lab = el('text',{x:L-8,y:y+h/2+4,'text-anchor':'end'},svg); lab.textContent=d.label; lab.style.fill='var(--ink)';
+    let g;
+    if (d.lo!==undefined) { el('rect',{x:X(d.lo),y:y+h*0.25,width:Math.max(2,X(d.hi)-X(d.lo)),height:h*0.5,rx:3,fill:d.color,opacity:0.45},svg); g=el('circle',{cx:X(d.v),cy:y+h/2,r:5,fill:d.color,stroke:'var(--card)','stroke-width':2},svg); }
+    else { const x0 = X(Math.min(0,d.v)), x1 = X(Math.max(0,d.v)); g=el('rect',{x:x0,y:y,width:Math.max(1,x1-x0),height:h,rx:3,fill:d.color,'stroke-dasharray':d.dash?'3 2':'',stroke:d.dash?'var(--card)':'none'},svg);
+      const vt = el('text',{x:x1+5,y:y+h/2+4},svg); vt.textContent = fmt(d.v,true); vt.style.fill='var(--ink)'; }
+    const hit = el('rect',{x:0,y:M.t+i*bh,width:W,height:bh,fill:'transparent'},svg);
+    hit.addEventListener('mousemove', e=>{ tip.innerHTML='<b>'+d.full+'</b>'+(d.tipHtml||('<div><span>Value</span><span>'+fmt(d.v,true)+'</span></div>')); tip.style.display='block'; tip.style.left=Math.min(e.clientX+14, innerWidth-260)+'px'; tip.style.top=(e.clientY+14)+'px'; });
+    hit.addEventListener('mouseleave', ()=>tip.style.display='none');
+  });
+}
+const SHORT = k => { const [a,b]=k.split('|'); return (a==='go'?'Go, ':'Retain, ')+D.pricing[b].toLowerCase(); };
+const pct = (v,full)=> (v*100).toFixed(full?1:0)+'%';
+function render(){
+  for (const s of SL) document.getElementById('v_'+s[0]).textContent = fmtSl(s);
+  const r = S.runAll(Object.assign({}, state));
+  const mk = (f) => COMBOS.map(c=>({label:NAME(c.key), color:COL[c.pr], dash:DASH[c.pol], pts:r[c.key].series.map(p=>[p.t,f(p)])}));
+  lineChart('cMargin', mk(p=>p.margin), pct, {});
+  lineChart('cServed', mk(p=>p.served), pct, {hi:1.02});
+  const sen = [{label:'Grow or go, mids', color:'var(--ink)', dash:'6 4', pts:r['go|hourly'].series.map(p=>[p.t,p.M/p.needM])},
+               {label:'Grow or go, seniors', color:'var(--mute)', dash:'6 4', pts:r['go|hourly'].series.map(p=>[p.t,p.S/p.needS])},
+               {label:'Grow and retain, mids', color:'var(--ink)', pts:r['retain|hourly'].series.map(p=>[p.t,p.M/p.needM])},
+               {label:'Grow and retain, seniors', color:'var(--mute)', pts:r['retain|hourly'].series.map(p=>[p.t,p.S/p.needS])}];
+  lineChart('cSenior', sen, pct, {});
+  document.getElementById('senLegend').innerHTML = sen.map(l=>'<span><i style="border-color:'+l.color+';border-top-style:'+(l.dash?'dashed':'solid')+'"></i>'+l.label+'</span>').join('');
+  barChart('cValue', COMBOS.map(c=>({label:SHORT(c.key), full:NAME(c.key), v:r[c.key].value/1e6, color:COL[c.pr]})), (v,f)=>f?'$'+Math.round(v)+'M':Math.round(v));
+  const best = COMBOS.slice().sort((a,b)=>r[b.key].value-r[a.key].value)[0].key;
+  const m20 = k => r[k].series[r[k].series.length-1];
+  document.getElementById('finding').innerHTML = '<b>With these assumptions:</b> '+NAME(best)+' has the highest 20-year value. In year 20, grow and retain with a retainer earns a '+pct(m20('retain|retainer').margin)+' margin and staffs '+pct(m20('retain|retainer').served)+' of demand. Grow or go with a fixed fee earns '+pct(m20('go|fixed').margin)+' and staffs '+pct(m20('go|fixed').served)+'.';
+}
+render();
+// Monte Carlo
+const RANGES = Object.fromEntries(SL.filter(s=>!s[7]).map(s=>[s[0],[s[2],s[3]]]));
+document.getElementById('nRuns').oninput = e => document.getElementById('nOut').textContent = (+e.target.value).toLocaleString();
+function runMC(N, done){
+  let seed = 42; const rnd = () => { seed = (seed*1664525+1013904223)%4294967296; return seed/4294967296; };
+  const U=(a,b)=>a+(b-a)*rnd(); const keys=COMBOS.map(c=>c.key);
+  const wins=Object.fromEntries(keys.map(k=>[k,0])), m20=Object.fromEntries(keys.map(k=>[k,[]])), h2h={hourly:0,fixed:0,retainer:0}; let marginWin=0;
+  let i=0; const st=document.getElementById('mcStatus');
+  (function chunk(){
+    const end=Math.min(N,i+100);
+    for(;i<end;i++){ const p={}; for(const k in RANGES) p[k]=U(...RANGES[k]); const prem=U(0.04,0.12),trn=U(0.05,0.15),men=U(0.02,0.08),att=U(0.75,1.25);
+      for(const s of SL) if(s[7]) p[s[0]]=state[s[0]];
+      p.policyOverrides={go:{aJ:.2*att,aM:.15*att,aS:.08*att},retain:{aJ:.08*att,aM:.07*att,aS:.05*att,premium:prem,training:trn,mentoring:men}};
+      const r=S.runAll(p); let best=null; for(const k of keys){ const s=r[k].series; m20[k].push(s[s.length-1].margin); if(!best||r[k].value>r[best].value) best=k; } wins[best]++;
+      for(const pr in h2h) if(r['retain|'+pr].value>r['go|'+pr].value) h2h[pr]++;
+      if (m20['retain|retainer'][i] > m20['go|fixed'][i]) marginWin++; }
+    st.textContent = i<N ? 'Running '+i.toLocaleString()+' of '+N.toLocaleString()+'…' : N.toLocaleString()+' runs done.';
+    if(i<N) setTimeout(chunk,0); else done({N,wins,m20,h2h,marginWin});
+  })();
+}
+function showMC(res){
+  const q=(a,x)=>{const s=[...a].sort((u,v)=>u-v);return s[Math.floor(x*(s.length-1))];};
+  barChart('cBest', COMBOS.map(c=>({label:SHORT(c.key), full:NAME(c.key), v:res.wins[c.key]/res.N, color:COL[c.pr]})), (v,f)=>Math.round(v*100)+'%', {lo:0});
+  barChart('cRange', COMBOS.map(c=>{const a=res.m20[c.key]; const lo=q(a,.1),md=q(a,.5),hi=q(a,.9); return {label:SHORT(c.key), full:NAME(c.key), v:md, lo, hi, color:COL[c.pr], tipHtml:'<div><span>10th percentile</span><span>'+pct(lo,1)+'</span></div><div><span>Median</span><span>'+pct(md,1)+'</span></div><div><span>90th percentile</span><span>'+pct(hi,1)+'</span></div>'};}), (v,f)=>pct(v,f));
+  const goWins = ['hourly','fixed','retainer'].reduce((s,p)=>s+res.wins['go|'+p],0)/res.N;
+  document.getElementById('mcText').innerHTML = '<p>Grow or go has the highest 20-year value in '+pct(goWins)+' of runs. Grow and retain beats grow or go under the same pricing in '+pct(res.h2h.hourly/res.N)+' of runs with hourly billing, '+pct(res.h2h.fixed/res.N)+' with fixed fees and '+pct(res.h2h.retainer/res.N)+' with retainers. Grow and retain with a retainer ends year 20 with a higher margin than grow or go with a fixed fee in '+pct(res.marginWin/res.N)+' of runs.</p>';
+}
+document.getElementById('runMc').onclick = () => runMC(+document.getElementById('nRuns').value, showMC);
+runMC(2000, showMC);
+</script>
+</body>
+</html>

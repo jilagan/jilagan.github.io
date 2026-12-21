@@ -48,6 +48,14 @@ RESEARCH = [
     ),
 ]
 
+# Each entry is built from _build/simulators/<slug>.html to /simulators/<slug>/.
+SIMULATORS = [
+    dict(slug="talent-policy-pricing", title="Talent policy and pricing simulator",
+         desc=("Interactive simulation of grow-or-go and grow-and-retain talent policies under hourly, "
+               "fixed-fee and retainer pricing as AI takes over junior work."),
+         paper="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7850720"),
+]
+
 PROJECTS = [
     dict(name="LiteChat", url=None,
          text=("A platform for running classroom simulations on several large language models. VentureBot, "
@@ -76,6 +84,11 @@ PROJECTS = [
          text=("A kanji writing app for JLPT learners. It hides each kanji until you draw it from memory, "
                "then reveals it and uses AI to check your handwriting for balance, stroke order and spacing. "
                "Reviews follow a spaced repetition schedule. Published by Archmob Pte Ltd for iPhone and iPad.")),
+    dict(name="Talent policy and pricing simulator", url="/simulators/talent-policy-pricing/",
+         text=("An interactive model of a 1,000-person professional services firm as AI takes over junior "
+               "work. Readers can change the assumptions and compare firms that keep up-or-out promotion "
+               "with firms that retain and train their juniors, under hourly, fixed-fee and retainer pricing."),
+         papers=["https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7850720"]),
     dict(name="Katipunan traffic explainer", url=YT + "rmaYzHz3bqs",
          text=("A ten-minute video on why traffic on Katipunan Avenue keeps getting worse, made with an "
                "AI-assisted pipeline. Each version is posted, and viewer comments go into the next one. "

@@ -240,6 +240,40 @@ for p in data.PUBS:
     with open(os.path.join(pdir, "index.html"), "w", encoding="utf-8") as f:
         f.write(head(f'{p["title"]} | {first}{etal} {p["year"]}', summary(d["abstract"]), path, metahtml) + page + FOOT)
 
+# Simulator pages: standalone HTML files in _build/simulators, with the site's head tags,
+# a link back to the home page and the paper reference added
+SIM_STYLE = ('<style>.sitebar{font-size:13px;margin:0 0 18px}'
+             '.paperref{max-width:760px;font-size:13px;margin:0 0 18px}'
+             # keep the charts in view while the reader works down the sliders
+             '@media(min-width:1001px){.grid>div:last-child{position:sticky;top:12px;align-self:start}}</style>\n')
+for s in content.SIMULATORS:
+    path = f'/simulators/{s["slug"]}/'
+    urls.append(path)
+    with open(os.path.join(here, "simulators", s["slug"] + ".html"), encoding="utf-8") as f:
+        src = f.read()
+    p = BY_DOI[s["paper"]]
+    h = (f'{ANALYTICS}<link rel="canonical" href="{BASE}{path}">\n'
+         f'<meta property="og:type" content="website">\n'
+         f'<meta property="og:site_name" content="Joseph Benjamin R. Ilagan">\n'
+         f'<meta property="og:title" content="{esc(s["title"])}">\n'
+         f'<meta property="og:description" content="{esc(s["desc"])}">\n'
+         f'<meta property="og:url" content="{BASE}{path}">\n'
+         f'<meta property="og:image" content="{BASE}/og.png">\n'
+         f'<meta name="twitter:card" content="summary_large_image">\n'
+         f'<link rel="icon" href="/favicon.ico" sizes="any">\n'
+         f'<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">\n'
+         f'<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n{SIM_STYLE}')
+    bar = '<p class="sitebar"><a href="/">Joseph Benjamin R. Ilagan</a> / <a href="/#projects">Projects</a></p>\n'
+    ref = (f'<p class="paperref">This simulator accompanies the working paper by {esc(", ".join(p["authors"]))} ({p["year"]}), '
+           f'<a href="{esc(pub_href(p))}">{esc(p["title"])}</a>.</p>\n')
+    for old, new in (("</head>", h + "</head>"), ("<main>\n", "<main>\n" + bar), ('<div class="find" id="finding">', ref + '<div class="find" id="finding">')):
+        assert src.count(old) == 1, (s["slug"], old, src.count(old))
+        src = src.replace(old, new)
+    sdir = os.path.join(OUT, "simulators", s["slug"])
+    os.makedirs(sdir, exist_ok=True)
+    with open(os.path.join(sdir, "index.html"), "w", encoding="utf-8") as f:
+        f.write(src)
+
 with open(os.path.join(OUT, "robots.txt"), "w") as f:
     f.write(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
 with open(os.path.join(OUT, "sitemap.xml"), "w") as f:
@@ -247,4 +281,4 @@ with open(os.path.join(OUT, "sitemap.xml"), "w") as f:
     for u in urls:
         f.write(f"<url><loc>{BASE}{u}</loc></url>\n")
     f.write("</urlset>\n")
-print("built", OUT, len(data.PUBS), "pubs,", len(urls) - 1, "paper pages")
+print("built", OUT, len(data.PUBS), "pubs,", len([p for p in data.PUBS if p.get("page")]), "paper pages,", len(content.SIMULATORS), "simulators")
