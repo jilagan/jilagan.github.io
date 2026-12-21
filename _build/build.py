@@ -289,7 +289,7 @@ for s in content.SIMULATORS:
     style = ("<style>.tutorial figure{margin:1.4rem 0}.tutorial img{max-width:100%;height:auto;border:1px solid var(--rule)}"
              ".tutorial figcaption{font-family:var(--sans);font-size:.85rem;color:var(--muted)}.tutorial li{margin:.3rem 0}</style>\n")
     with open(os.path.join(tdir, "index.html"), "w", encoding="utf-8") as f:
-        f.write(head(title + " | Joseph Benjamin R. Ilagan", "A six-step tutorial for the talent policy and pricing simulator. No background reading needed.", tpath, style)
+        f.write(head(title + " | Joseph Benjamin R. Ilagan", "A seven-step tutorial for the talent policy and pricing simulator. No background reading needed.", tpath, style)
                 + f'<p class="back"><a href="/">Joseph Benjamin R. Ilagan</a> / <a href="{path}">{esc(s["title"])}</a></p>\n'
                 + f'<article class="paper tutorial">\n<h1>{title}</h1>\n{t}</article>\n' + FOOT)
 

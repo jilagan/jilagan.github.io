@@ -10,7 +10,7 @@ PUBS = [
  # 2026
  dict(year=2026, title="Grow or Go after Generative AI: A Simulation of Talent Policy and Pricing in Professional Service Firms",
       authors=[ME, "Jose Ramon Ilagan", "Gabrielle Anne Uy"], venue="SSRN working paper",
-      url="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7850720", urllabel="Free working paper (SSRN)",
+      url="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7852400", urllabel="Free working paper (SSRN)",
       url2="/simulators/talent-policy-pricing/", url2label="Interactive simulator"),
  dict(year=2026, title="Render Studio: Self-Checking Charts and Videos over a Provenance-Tracked Query Layer for Philippine Public Data",
       authors=[ME, "Gabrielle Anne Uy", "Jose Ramon Ilagan"],

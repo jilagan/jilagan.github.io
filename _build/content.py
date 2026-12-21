@@ -54,7 +54,7 @@ SIMULATORS = [
     dict(slug="talent-policy-pricing", title="Talent policy and pricing simulator",
          desc=("Interactive simulation of grow-or-go and grow-and-retain talent policies under hourly, "
                "fixed-fee and retainer pricing as AI takes over junior work."),
-         paper="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7850720"),
+         paper="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7852400"),
 ]
 
 PROJECTS = [
@@ -90,7 +90,7 @@ PROJECTS = [
                "work. Readers can change the assumptions and compare firms that keep up-or-out promotion "
                "with firms that retain and train their juniors, under hourly, fixed-fee and retainer pricing. "
                "There is a <a href=\"/simulators/talent-policy-pricing/tutorial/\">step-by-step tutorial</a>."),
-         papers=["https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7850720"]),
+         papers=["https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7852400"]),
     dict(name="Katipunan traffic explainer", url=YT + "rmaYzHz3bqs",
          text=("A ten-minute video on why traffic on Katipunan Avenue keeps getting worse, made with an "
                "AI-assisted pipeline. Each version is posted, and viewer comments go into the next one. "

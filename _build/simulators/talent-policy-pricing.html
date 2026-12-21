@@ -40,7 +40,7 @@ section{margin-top:22px}
 <div class="grid">
 <div class="card" id="controls">
 <h2>Assumptions</h2>
-<p class="sub">Base values are the defaults in the paper. Ranges match the Monte Carlo.</p>
+<p class="sub">Base values are the defaults in the paper. Outside the optional effects and scope risk, slider ranges match the Monte Carlo.</p>
 <div id="sliders"></div>
 <button class="ghost" id="reset">Reset to base case</button>
 </div>
@@ -56,7 +56,7 @@ section{margin-top:22px}
 </div>
 <section class="card">
 <h2>Monte Carlo sensitivity</h2>
-<p class="sub">Draws every assumption with a range uniformly from that range (the compounding, vicious loop, talent pool and development sliders stay at their set values), draws the grow-and-retain pay premium, training and mentoring costs, and scales attrition by 0.75 to 1.25 for both policies. Seeded, so results repeat.</p>
+<p class="sub">Draws every assumption with a range uniformly from that range (the compounding, vicious loop, talent pool, stable-team and development sliders stay at their set values), draws the grow-and-retain pay premium, training and mentoring costs, and scales attrition by 0.75 to 1.25 for both policies. Seeded, so results repeat.</p>
 <label>Runs <span id="nOut">2,000</span><input type="range" id="nRuns" min="200" max="5000" step="200" value="2000"></label>
 <button id="runMc">Run Monte Carlo</button> <span class="small" id="mcStatus"></span>
 <div class="charts" style="margin-top:14px">
@@ -69,7 +69,8 @@ section{margin-top:22px}
 <h2>Model in brief</h2>
 <p>Three staff levels (junior, mid, senior) move each year through attrition and promotion. AI follows an S-curve and takes over junior production hours. Each AI-produced hour adds verification work for mids and seniors. Under grow or go, juniors who are passed over leave, and the firm hires juniors and promotes staff only for the work it could staff the year before, so it shrinks to fit its capacity. Under grow and retain, attrition is lower, pay carries a premium, training and mentoring cost more, and junior intake is set so the pipeline can fill mid and senior need three years ahead. Mids and seniors the firm cannot grow must be hired from the market, which supplies a limited number each year at a premium. The firm hires them only up to the share of demand it can actually staff. When the firm lacks seniors or mids, it can staff only part of the demand and loses that revenue.</p>
 <p>Hourly pricing bills the hours worked, so AI cuts junior revenue directly. Fixed fees hold the price but clients claw back part of the AI savings at each re-bid. Retainers claw back less, but clients pay for continuity and leave when senior attrition is high. Value is discounted profit over 20 years plus a multiple of year-20 profit.</p>
-<p>Three compounding effects are off in the base case. A tenure premium raises price or win rate when senior attrition is low. Client relationships add demand growth under the same condition. Reputation loss removes part of any demand the firm could not staff from all later years. In the base case, grow and retain with a retainer becomes the most valuable option at a tenure premium of about 5%, or at about 3.7 points of extra yearly growth. Reputation loss alone never flips the ranking. Two more sliders add the vicious loop of turned-down business: overhead the firm keeps when it turns work down, and a cap that pays for development only from last year's profit. With all overhead kept, the tenure premium needed falls to about 2.8%.</p>
+<p>Work also runs over its estimated hours. In the base case the overrun starts at about 5% and rises to about 26% as AI takes over junior work. Under hourly billing the client pays for all the extra hours. Under a retainer the client pays for half, and under a fixed fee the firm absorbs them all. This is why hourly billing has the highest value in the base case and fixed fees the lowest.</p>
+<p>Three compounding effects are off in the base case. A tenure premium raises price or win rate when senior attrition is low. Client relationships add demand growth under the same condition. Reputation loss removes part of any demand the firm could not staff from all later years. In the base case, grow and retain with hourly billing becomes the most valuable option at a tenure premium of about 5%, or at about 2.7 points of extra yearly growth. Reputation loss alone never flips the ranking. Two more sliders add the vicious loop of turned-down business: overhead the firm keeps when it turns work down, and a cap that pays for development only from last year's profit. With all overhead kept, the tenure premium needed falls to about 2%.</p>
 <p>The industry talent pool is also off in the base case. When it is on, the supply of experienced hires follows the number of juniors the industry took on six years earlier, so fewer are available and they cost more when most firms cut junior hiring.</p>
 </section>
 <section class="card">
@@ -130,6 +131,12 @@ section{margin-top:22px}
     poolSens: 0,                 // 0 = fixed lateral supply; 1 = lateral supply moves one for one with industry junior intake
     industryGoShare: 0.8,        // share of the industry that runs grow or go and hires juniors only for production need
     poolLag: 6,                  // years from junior intake to experienced-hire supply
+    // scope risk: work runs over its estimated hours; base case 5% rising with AI (about 26% at 70% AI share)
+    scopeRisk: 0.05,             // mean overrun as share of estimated hours (about 0.27 for IT projects, Flyvbjerg & Budzier 2011)
+    hrScopeShare: 1.0,           // share of overrun hours the client pays for under hourly billing (the rest is written off)
+    rtScopeShare: 0.5,           // share of overrun hours the client pays for under a retainer (renegotiation clause)
+    scopeAI: 0.3,                // extra overrun per unit of AI share of junior work (AI-built work adds rework and checking)
+    scopeTenureCut: 0,           // share of overrun avoided at retain-level senior attrition (assumption, off by default)
     exitMultiple: 8,             // run-rate profit multiple for value at the horizon
     // policies
     policies: {
@@ -161,14 +168,16 @@ section{margin-top:22px}
     const tenureIdx = Math.max(0, (0.08 - pol.aS) / 0.03);
     let rep = 1;
     let servedPrev = 1;
+    // overrun hours scale every level's work; who pays for them depends on pricing
+    const omAt = (a) => 1 + (p.scopeRisk + p.scopeAI * a) * (1 - p.scopeTenureCut * tenureIdx);
     const needAt = (t) => {
-      const d = Math.pow(1 + p.growth + p.relGrowth * tenureIdx, t) * rep, a = ai(p, t);
-      const prod = prod0 * d, aiHours = prod * a;
+      const d = Math.pow(1 + p.growth + p.relGrowth * tenureIdx, t) * rep, a = ai(p, t), om = omAt(a);
+      const prod = prod0 * d * om, aiHours = prod * a;
       return {
-        a, d, aiHours,
+        a, d, aiHours, om,
         J: prod * (1 - a) / h,
-        M: (jm0 * d + aiHours * p.verify * 0.6) / h,
-        S: (js0 * d + aiHours * p.verify * 0.4) / h / (1 - pol.mentoring),
+        M: (jm0 * d * om + aiHours * p.verify * 0.6) / h,
+        S: (js0 * d * om + aiHours * p.verify * 0.4) / h / (1 - pol.mentoring),
       };
     };
     // industry junior intake relative to t=0: grow-or-go firms cut intake as AI takes junior work; the rest keep it
@@ -219,16 +228,17 @@ section{margin-top:22px}
       const hireM = latM;
       const served = Math.min(1, S / need.S, M / need.M); // share of demand the firm can staff
       // revenue
-      const d = need.d, a = need.a;
+      const d = need.d, a = need.a, om = need.om;
       let rev;
       if (pricingKey === 'hourly') {
         const prodBill = Math.min(J, need.J) * h * p.rateJ + Math.max(0, J - need.J) * h * p.apprenticeBill * p.rateJ;
         rev = prodBill + need.M * h * p.rateM + need.S * (1 - pol.mentoring) * h * p.rateS;
+        rev *= (1 + p.hrScopeShare * (om - 1)) / om;
       } else if (pricingKey === 'fixed') {
         rev = baseRev * d - p.ffErosion * a * baseRevProd * d;
       } else {
         const cont = Math.max(0, 1 - p.rtContinuity * Math.max(0, pol.aS - 0.05));
-        rev = (baseRev * d - p.rtErosion * a * baseRevProd * d) * cont;
+        rev = (baseRev * d - p.rtErosion * a * baseRevProd * d) * cont * (1 + p.rtScopeShare * (om - 1));
       }
       rev *= served * (1 + p.tenurePremium * tenureIdx);
       // costs
@@ -291,6 +301,11 @@ const SL = [
  ['fixedOverhead','Vicious loop: share of overhead kept when work is turned down',0,1,0.05,v=>Math.round(v*100)+'%','Off in base case. Offices, partners and systems sized to the market the firm covers',true],
  ['poolSens','Industry talent pool: how far lateral supply follows industry junior intake',0,1,0.05,v=>v===0?'off':Math.round(v*100)+'%','Off in base case. When most firms stop training juniors, fewer experienced hires exist years later and they cost more',true],
  ['industryGoShare','Industry talent pool: share of the industry running grow or go',0,1,0.05,v=>Math.round(v*100)+'%','Used only when the talent pool is on. 100% with deep AI approximates an industry of one-person firms',true],
+ ['scopeRisk','Scope risk: average overrun as share of estimated hours',0,0.5,0.01,v=>v===0?'off':Math.round(v*100)+'%','Base case 5% at the start, rising with AI (see next slider). About 27% for IT projects (Flyvbjerg & Budzier, 2011); lower for routine audit and accounting work',true],
+ ['scopeAI','Scope risk: extra overrun as AI takes over junior work (per unit of AI share)',-0.3,1,0.05,v=>Math.round(v*100)+'%','Base case 30%: overrun rises from 5% to about 26% when AI does 70% of junior work. AI-built work adds rework and checking. Negative values mean overruns fall as AI spreads',true],
+ ['hrScopeShare','Scope risk: share of overrun hours billed under hourly pricing',0,1,0.05,v=>Math.round(v*100)+'%','Used only when scope risk is on. The rest is written off',true],
+ ['rtScopeShare','Scope risk: share of overrun hours the client pays under a retainer',0,1,0.05,v=>Math.round(v*100)+'%','Used only when scope risk is on. Renegotiation clauses share overruns; fixed fees leave them all with the firm',true],
+ ['scopeTenureCut','Scope risk: share of overruns avoided with a stable senior team',0,0.5,0.05,v=>Math.round(v*100)+'%','Assumption, off by default. Applies in full at grow-and-retain senior attrition',true],
  ['devBudget','Development paid from surplus: cap as share of last year\'s profit (0 = no cap)',0,1,0.05,v=>v===0?'off':Math.round(v*100)+'%','Off in base case. Caps grow-and-retain extra juniors, training and mentoring',true],
 ];
 const FIXED = [
@@ -383,11 +398,15 @@ function render(){
   barChart('cValue', COMBOS.map(c=>({label:SHORT(c.key), full:NAME(c.key), v:r[c.key].value/1e6, color:COL[c.pr]})), (v,f)=>f?'$'+Math.round(v)+'M':Math.round(v));
   const best = COMBOS.slice().sort((a,b)=>r[b.key].value-r[a.key].value)[0].key;
   const m20 = k => r[k].series[r[k].series.length-1];
-  document.getElementById('finding').innerHTML = '<b>With these assumptions:</b> '+NAME(best)+' has the highest 20-year value. In year 20, grow and retain with a retainer earns a '+pct(m20('retain|retainer').margin)+' margin and staffs '+pct(m20('retain|retainer').served)+' of demand. Grow or go with a fixed fee earns '+pct(m20('go|fixed').margin)+' and staffs '+pct(m20('go|fixed').served)+'.';
+  const top = pol => COMBOS.filter(c=>c.pol===pol).sort((a,b)=>r[b.key].value-r[a.key].value)[0].key;
+  const PR = k => D.pricing[k.split('|')[1]].toLowerCase();
+  document.getElementById('finding').innerHTML = '<b>With these assumptions:</b> '+NAME(best)+' has the highest 20-year value. In year 20, the best grow-and-retain option ('+PR(top('retain'))+') earns a '+pct(m20(top('retain')).margin)+' margin and staffs '+pct(m20(top('retain')).served)+' of demand. The best grow-or-go option ('+PR(top('go'))+') earns '+pct(m20(top('go')).margin)+' and staffs '+pct(m20(top('go')).served)+'.';
 }
 render();
 // Monte Carlo
 const RANGES = Object.fromEntries(SL.filter(s=>!s[7]).map(s=>[s[0],[s[2],s[3]]]));
+// scope-risk inputs are drawn in the Monte Carlo over these ranges, after the policy inputs, as in mc.js
+const MC_SCOPE = {scopeRisk:[0,0.10], scopeAI:[0.1,0.5], hrScopeShare:[0.5,1.0], rtScopeShare:[0.25,0.75]};
 document.getElementById('nRuns').oninput = e => document.getElementById('nOut').textContent = (+e.target.value).toLocaleString();
 function runMC(N, done){
   let seed = 42; const rnd = () => { seed = (seed*1664525+1013904223)%4294967296; return seed/4294967296; };
@@ -397,11 +416,12 @@ function runMC(N, done){
   (function chunk(){
     const end=Math.min(N,i+100);
     for(;i<end;i++){ const p={}; for(const k in RANGES) p[k]=U(...RANGES[k]); const prem=U(0.04,0.12),trn=U(0.05,0.15),men=U(0.02,0.08),att=U(0.75,1.25);
-      for(const s of SL) if(s[7]) p[s[0]]=state[s[0]];
+      for(const s of SL) if(s[7] && !(s[0] in MC_SCOPE)) p[s[0]]=state[s[0]];
+      for(const k in MC_SCOPE) p[k]=U(...MC_SCOPE[k]);
       p.policyOverrides={go:{aJ:.2*att,aM:.15*att,aS:.08*att},retain:{aJ:.08*att,aM:.07*att,aS:.05*att,premium:prem,training:trn,mentoring:men}};
       const r=S.runAll(p); let best=null; for(const k of keys){ const s=r[k].series; m20[k].push(s[s.length-1].margin); if(!best||r[k].value>r[best].value) best=k; } wins[best]++;
       for(const pr in h2h) if(r['retain|'+pr].value>r['go|'+pr].value) h2h[pr]++;
-      if (m20['retain|retainer'][i] > m20['go|fixed'][i]) marginWin++; }
+      if (m20['retain|hourly'][i] > m20['go|hourly'][i]) marginWin++; }
     st.textContent = i<N ? 'Running '+i.toLocaleString()+' of '+N.toLocaleString()+'…' : N.toLocaleString()+' runs done.';
     if(i<N) setTimeout(chunk,0); else done({N,wins,m20,h2h,marginWin});
   })();
@@ -411,7 +431,7 @@ function showMC(res){
   barChart('cBest', COMBOS.map(c=>({label:SHORT(c.key), full:NAME(c.key), v:res.wins[c.key]/res.N, color:COL[c.pr]})), (v,f)=>Math.round(v*100)+'%', {lo:0});
   barChart('cRange', COMBOS.map(c=>{const a=res.m20[c.key]; const lo=q(a,.1),md=q(a,.5),hi=q(a,.9); return {label:SHORT(c.key), full:NAME(c.key), v:md, lo, hi, color:COL[c.pr], tipHtml:'<div><span>10th percentile</span><span>'+pct(lo,1)+'</span></div><div><span>Median</span><span>'+pct(md,1)+'</span></div><div><span>90th percentile</span><span>'+pct(hi,1)+'</span></div>'};}), (v,f)=>pct(v,f));
   const goWins = ['hourly','fixed','retainer'].reduce((s,p)=>s+res.wins['go|'+p],0)/res.N;
-  document.getElementById('mcText').innerHTML = '<p>Grow or go has the highest 20-year value in '+pct(goWins)+' of runs. Grow and retain beats grow or go under the same pricing in '+pct(res.h2h.hourly/res.N)+' of runs with hourly billing, '+pct(res.h2h.fixed/res.N)+' with fixed fees and '+pct(res.h2h.retainer/res.N)+' with retainers. Grow and retain with a retainer ends year 20 with a higher margin than grow or go with a fixed fee in '+pct(res.marginWin/res.N)+' of runs.</p>';
+  document.getElementById('mcText').innerHTML = '<p>Grow or go has the highest 20-year value in '+pct(goWins)+' of runs. Grow and retain beats grow or go under the same pricing in '+pct(res.h2h.hourly/res.N)+' of runs with hourly billing, '+pct(res.h2h.fixed/res.N)+' with fixed fees and '+pct(res.h2h.retainer/res.N)+' with retainers. With hourly billing, grow and retain ends year 20 with a higher margin than grow or go in '+pct(res.marginWin/res.N)+' of runs.</p>';
 }
 document.getElementById('runMc').onclick = () => runMC(+document.getElementById('nRuns').value, showMC);
 runMC(2000, showMC);
