@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-C9JYW8ZK09"></script>
+<script>window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());gtag('config', 'G-C9JYW8ZK09');</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to use the talent policy and pricing simulator | Joseph Benjamin R. Ilagan</title>
+<meta name="description" content="A six-step tutorial for the talent policy and pricing simulator. No background reading needed.">
+<link rel="canonical" href="https://jobenilagan.com/simulators/talent-policy-pricing/tutorial/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Joseph Benjamin R. Ilagan">
+<meta property="og:title" content="How to use the talent policy and pricing simulator | Joseph Benjamin R. Ilagan">
+<meta property="og:description" content="A six-step tutorial for the talent policy and pricing simulator. No background reading needed.">
+<meta property="og:url" content="https://jobenilagan.com/simulators/talent-policy-pricing/tutorial/">
+<meta property="og:image" content="https://jobenilagan.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>.tutorial figure{margin:1.4rem 0}.tutorial img{max-width:100%;height:auto;border:1px solid var(--rule)}.tutorial figcaption{font-family:var(--sans);font-size:.85rem;color:var(--muted)}.tutorial li{margin:.3rem 0}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,300;8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="wrap">
+<p class="back"><a href="/">Joseph Benjamin R. Ilagan</a> / <a href="/simulators/talent-policy-pricing/">Talent policy and pricing simulator</a></p>
+<article class="paper tutorial">
+<h1>How to use the talent policy and pricing simulator</h1>
+<p>This tutorial takes you through the <a href="/simulators/talent-policy-pricing/">talent policy and pricing simulator</a> in six steps. You do not need to have read the paper. Each step has a link that opens the simulator with the sliders already set.</p>
+
+<h2>What the simulator does</h2>
+<p>It follows an imaginary 1,000-person professional services firm for 20 years while AI takes over more of the work that junior staff used to do. You compare two ways of managing staff:</p>
+<ul>
+<li><b>Grow or go</b> means juniors who are not promoted leave, and the firm hires juniors only for the work it has now.</li>
+<li><b>Grow and retain</b> means the firm pays more, trains more and keeps its juniors, so it has enough experienced staff later.</li>
+</ul>
+<p>Each policy runs under three ways of charging clients: by the hour, by a fixed fee per project, or by a retainer paid for ongoing access to the team. That gives six combinations.</p>
+
+<h2>Step 1. Read the starting page</h2>
+<p><a href="/simulators/talent-policy-pricing/">Open the simulator</a>. The box near the top names the combination with the highest 20-year value. The charts below it use color for pricing (blue is hourly, orange is fixed fee, green is retainer). Dashed lines are grow or go and solid lines are grow and retain.</p>
+<figure><img src="base.png" width="780" height="722" alt="Four charts at the starting settings: operating margin, share of demand the firm can staff, experienced staff against need, and 20-year value. Grow or go with a fixed fee has the highest value at $782 million."><figcaption>The four charts at the starting settings</figcaption></figure>
+<ul>
+<li><b>Operating margin</b> is profit as a share of revenue each year.</li>
+<li><b>Share of demand the firm can staff</b> falls below 100% when the firm has too few mid-level or senior people and has to turn work down.</li>
+<li><b>Experienced staff against need</b> shows whether the shortage is in mid-level or senior staff.</li>
+<li><b>20-year value</b> adds up the profits, discounted to today, plus a value for the firm at the end.</li>
+</ul>
+<p>At the starting settings, grow or go with a fixed fee is worth the most at $782M, but by year 20 it can staff only 79% of its demand. Grow and retain with a retainer is worth $622M and staffs all of it. Hover over a line chart to see the numbers for any year.</p>
+
+<h2>Step 2. Change how much work AI takes over</h2>
+<p>Move <b>Peak share of junior work done by AI</b> from 70% to 90%, or <a href="/simulators/talent-policy-pricing/#aiMax=0.9">open this setting</a>. Grow or go now staffs only 54% of demand in year 20, because it hires fewer juniors and later runs short of mid-level staff. Then move the slider to 40%. The shortage disappears and both policies staff all their work.</p>
+
+<h2>Step 3. Change who keeps the savings from AI</h2>
+<p>Click <b>Reset to base case</b> first. When AI makes work cheaper, clients ask for lower prices, and the two "claw back" sliders set how much of the saving they get. Move the fixed fee one from 50% to 70%, or <a href="/simulators/talent-policy-pricing/#ffErosion=0.7">open this setting</a>. The value of grow or go with a fixed fee drops from $782M to $693M, and grow or go with a retainer takes the lead at $720M.</p>
+
+<h2>Step 4. Find out when keeping juniors pays off</h2>
+<p>Reset again. Move <b>Compounding: price or win-rate premium from senior tenure</b> to 5.5%, or <a href="/simulators/talent-policy-pricing/#tenurePremium=0.055">open this setting</a>. This assumes clients pay more for a team whose senior people stay. Grow and retain with a retainer now has the highest value, $794M against $782M.</p>
+<figure><img src="tenure.png" width="780" height="722" alt="The same four charts with a 5.5% tenure premium. Grow and retain with a retainer now has the highest value at $794 million, against $782 million for grow or go with a fixed fee."><figcaption>With a 5.5% tenure premium, the green solid option leads in the value chart</figcaption></figure>
+
+<h2>Step 5. See what happens when the whole industry stops training juniors</h2>
+<p>Reset again. Move <b>Industry talent pool: how far lateral supply follows industry junior intake</b> to 100%, or <a href="/simulators/talent-policy-pricing/#poolSens=1">open this setting</a>. A firm that does not train its own people has to hire experienced staff from the market. With this slider on, there are fewer of them to hire and they cost more. Grow or go with a fixed fee then staffs 58% of demand in year 20 and its value falls to $712M. Grow and retain does not change, because it trains its own staff.</p>
+
+<h2>Step 6. Test many settings at once</h2>
+<p>The settings are uncertain, so the <b>Monte Carlo sensitivity</b> section runs the model thousands of times with different values and counts how often each combination is worth the most. With the starting settings, grow or go is ahead in 99% of 2,000 runs.</p>
+<p>The runs draw their own values for most sliders, so moving those sliders does not affect this section. The sliders from <b>Compounding</b> down to the end of the list keep the value you set. To try it, <a href="/simulators/talent-policy-pricing/#tenurePremium=0.055">open the 5.5% premium setting</a>, scroll down to the section and look at the results. Grow or go is now ahead in 78% of runs, and grow and retain leads in the other 22%. If you move one of these sliders yourself, click <b>Run Monte Carlo</b> to update the results.</p>
+
+<h2>What the results can and cannot tell you</h2>
+<p>Use the simulator to see which assumptions change the answer and by how much. The dollar amounts belong to the imaginary firm. Its size, billing rates and salaries are fixed in the model, and most other values are the authors' assumptions, which are listed with their sources at the bottom of the simulator page. The results do not forecast what any real firm will earn.</p>
+<p>The reasoning and the full equations are in the working paper, <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7850720">Grow or Go after Generative AI: A Simulation of Talent Policy and Pricing in Professional Service Firms</a>. You can also <a href="/simulators/talent-policy-pricing/code.zip">download the code</a> (MIT licence).</p>
+</article>
+<footer>
+<p>Copies on this site are author versions posted under the publishers’ self-archiving terms. For citation, use the published version linked from each entry.</p>
+<p>Joseph Benjamin Ilagan, Ateneo de Manila University, Quezon City, Philippines</p>
+</footer>
+</div>
+</body>
+</html>

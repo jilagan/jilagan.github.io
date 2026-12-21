@@ -303,6 +303,9 @@ const FIXED = [
  ['Grow and retain pay premium, training, mentoring','8%, 10%, 5% of senior time','4–12%, 5–15%, 2–8%','Assumption'],
 ];
 const state = {}; for (const s of SL) state[s[0]] = D[s[0]];
+// a link can preset sliders, e.g. index.html#tenurePremium=0.055
+const preset = new URLSearchParams(location.hash.slice(1));
+for (const s of SL) { const v = parseFloat(preset.get(s[0])); if (isFinite(v)) state[s[0]] = Math.min(s[3], Math.max(s[2], v)); }
 const fmtSl = s => s[5](state[s[0]]);
 const sl = document.getElementById('sliders');
 for (const s of SL) {

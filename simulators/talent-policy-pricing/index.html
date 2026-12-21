@@ -51,7 +51,7 @@ section{margin-top:22px}
 <div class="tag">Illustrative simulation · not calibrated to any firm</div>
 <h1>Talent policy and pricing as AI absorbs junior work</h1>
 <p class="lede">A 1,000-person professional services firm runs one of two talent policies under one of three pricing models for 20 years while AI takes over a growing share of junior production work. Move the sliders to change the assumptions. Every chart shows simulated output.</p>
-<p class="paperref">This simulator accompanies the working paper by Joseph Benjamin Ilagan, Jose Ramon Ilagan, Gabrielle Anne Uy (2026), <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7850720">Grow or Go after Generative AI: A Simulation of Talent Policy and Pricing in Professional Service Firms</a>.</p>
+<p class="paperref">This simulator accompanies the working paper by Joseph Benjamin Ilagan, Jose Ramon Ilagan, Gabrielle Anne Uy (2026), <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7850720">Grow or Go after Generative AI: A Simulation of Talent Policy and Pricing in Professional Service Firms</a>. New here? <a href="/simulators/talent-policy-pricing/tutorial/">Follow the step-by-step tutorial</a>.</p>
 <div class="find" id="finding"></div>
 <div class="grid">
 <div class="card" id="controls">
@@ -319,6 +319,9 @@ const FIXED = [
  ['Grow and retain pay premium, training, mentoring','8%, 10%, 5% of senior time','4–12%, 5–15%, 2–8%','Assumption'],
 ];
 const state = {}; for (const s of SL) state[s[0]] = D[s[0]];
+// a link can preset sliders, e.g. index.html#tenurePremium=0.055
+const preset = new URLSearchParams(location.hash.slice(1));
+for (const s of SL) { const v = parseFloat(preset.get(s[0])); if (isFinite(v)) state[s[0]] = Math.min(s[3], Math.max(s[2], v)); }
 const fmtSl = s => s[5](state[s[0]]);
 const sl = document.getElementById('sliders');
 for (const s of SL) {

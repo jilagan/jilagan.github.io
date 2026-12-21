@@ -265,7 +265,7 @@ for s in content.SIMULATORS:
          f'<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n{SIM_STYLE}')
     bar = '<p class="sitebar"><a href="/">Joseph Benjamin R. Ilagan</a> / <a href="/#projects">Projects</a></p>\n'
     ref = (f'<p class="paperref">This simulator accompanies the working paper by {esc(", ".join(p["authors"]))} ({p["year"]}), '
-           f'<a href="{esc(pub_href(p))}">{esc(p["title"])}</a>.</p>\n')
+           f'<a href="{esc(pub_href(p))}">{esc(p["title"])}</a>. New here? <a href="{path}tutorial/">Follow the step-by-step tutorial</a>.</p>\n')
     for old, new in (("</head>", h + "</head>"), ("<main>\n", "<main>\n" + bar), ('<div class="find" id="finding">', ref + '<div class="find" id="finding">')):
         assert src.count(old) == 1, (s["slug"], old, src.count(old))
         src = src.replace(old, new)
@@ -273,6 +273,25 @@ for s in content.SIMULATORS:
     os.makedirs(sdir, exist_ok=True)
     with open(os.path.join(sdir, "index.html"), "w", encoding="utf-8") as f:
         f.write(src)
+    shutil.copy(os.path.join(here, "simulators", s["slug"] + "-code.zip"), os.path.join(sdir, "code.zip"))
+    # Tutorial
+    tpath = path + "tutorial/"
+    urls.append(tpath)
+    tdir = os.path.join(sdir, "tutorial")
+    os.makedirs(tdir, exist_ok=True)
+    for img in ("base.png", "tenure.png"):
+        shutil.copy(os.path.join(here, "simulators", "img", f'{s["slug"]}-{img}'), os.path.join(tdir, img))
+    with open(os.path.join(here, "simulators", s["slug"] + "-tutorial.html"), encoding="utf-8") as f:
+        t = f.read()
+    for k, v in (("{sim}", path), ("{paper}", esc(pub_href(p))), ("{papertitle}", esc(p["title"]))):
+        t = t.replace(k, v)
+    title = "How to use the talent policy and pricing simulator"
+    style = ("<style>.tutorial figure{margin:1.4rem 0}.tutorial img{max-width:100%;height:auto;border:1px solid var(--rule)}"
+             ".tutorial figcaption{font-family:var(--sans);font-size:.85rem;color:var(--muted)}.tutorial li{margin:.3rem 0}</style>\n")
+    with open(os.path.join(tdir, "index.html"), "w", encoding="utf-8") as f:
+        f.write(head(title + " | Joseph Benjamin R. Ilagan", "A six-step tutorial for the talent policy and pricing simulator. No background reading needed.", tpath, style)
+                + f'<p class="back"><a href="/">Joseph Benjamin R. Ilagan</a> / <a href="{path}">{esc(s["title"])}</a></p>\n'
+                + f'<article class="paper tutorial">\n<h1>{title}</h1>\n{t}</article>\n' + FOOT)
 
 with open(os.path.join(OUT, "robots.txt"), "w") as f:
     f.write(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
