@@ -2,7 +2,7 @@
 // Every permission check is here, because the page is public and cannot be trusted.
 import postgres from 'npm:postgres@3.4.5'
 import { createRemoteJWKSet, jwtVerify } from 'npm:jose@5.9.6'
-import { done, mailTo, pull, type Mail } from './mail.ts'
+import { done, mailCode, mailTo, pull, type Mail } from './mail.ts'
 
 export const sql = postgres(Deno.env.get('SUPABASE_DB_URL')!, { prepare: false, max: 3, idle_timeout: 20 })
 const jwks = createRemoteJWKSet(new URL(Deno.env.get('GOOGLE_JWKS_URL') ?? 'https://www.googleapis.com/oauth2/v3/certs'))
@@ -108,10 +108,48 @@ async function login(input: In) {
   }
   await sql`update referrals.people set google_sub = ${g.sub}, name = case when name = '' then ${name} else name end,
     first_login_at = coalesce(first_login_at, now()) where id = ${p.id}`
+  return await openSession(p.id)
+}
+
+async function openSession(personId: string) {
   const token = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, '0')).join('')
   await sql`delete from referrals.sessions where expires_at < now()`
-  await sql`insert into referrals.sessions values (${await sha256(token)}, ${p.id}, now() + make_interval(days => ${SESSION_DAYS}))`
+  await sql`insert into referrals.sessions values (${await sha256(token)}, ${personId}, now() + make_interval(days => ${SESSION_DAYS}))`
   return { token }
+}
+
+// For invited people whose school or company blocks Google sign-in. The reply never says whether an address is on the list.
+async function requestCode(req: Request, input: In) {
+  const email = text(input.email, 'Email', 254, true).toLowerCase()
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) no('Enter a valid email address.')
+  const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || null
+  const [n] = await sql`select
+      count(*) filter (where email = ${email} and created_at > now() - interval '15 minutes')::int recent,
+      count(*) filter (where email = ${email})::int today,
+      count(*) filter (where ip = ${ip} and created_at > now() - interval '1 hour')::int ip,
+      count(code_hash)::int sent
+    from referrals.login_codes where created_at > now() - interval '1 day'`
+  if (n.ip >= 30) no('Too many requests from this network. Try again in an hour.', 429)
+  if (n.recent >= 3 || n.today >= 10) no('Too many codes requested for this address. Try again later.', 429)
+  if (n.sent >= 60) no('Sign-in by email is at its limit for today. Use Google sign-in or try again tomorrow.', 429)
+  const [p] = await sql`select id from referrals.people where email = ${email} and active`
+  const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000).padStart(6, '0')
+  const id = crypto.randomUUID()
+  await sql`insert into referrals.login_codes (id, email, ip, code_hash) values (${id}, ${email}, ${ip}, ${p ? await sha256(id + code) : null})`
+  if (p) background(mailCode(sql, p.id, code))
+}
+async function codeLogin(input: In) {
+  const email = text(input.email, 'Email', 254, true).toLowerCase()
+  const code = text(input.code, 'Code', 20, true).replace(/\s/g, '')
+  // Counts the try before checking it, so parallel guesses cannot get past the limit. Only the newest code works.
+  const [c] = await sql`update referrals.login_codes set attempts = attempts + 1
+    where id = (select id from referrals.login_codes where email = ${email} order by created_at desc limit 1)
+      and attempts < 5 and used_at is null and created_at > now() - interval '15 minutes' returning id, code_hash`
+  if (!c?.code_hash || c.code_hash !== await sha256(c.id + code)) no('That code is wrong or has expired.', 401)
+  const [used] = await sql`update referrals.login_codes set used_at = now() where id = ${c.id} and used_at is null returning id`
+  const [p] = await sql`update referrals.people set first_login_at = coalesce(first_login_at, now()) where email = ${email} and active returning id`
+  if (!used || !p) no('That code is wrong or has expired.', 401)
+  return await openSession(p.id)
 }
 
 // ── Shared queries ───────────────────────────────────────────
@@ -150,7 +188,10 @@ async function addMessage(me: Me, threadId: string, body: string, kind = 'messag
 }
 
 function later(people: PromiseLike<unknown>, mail: Mail) {
-  const job = mailTo(sql, people as PromiseLike<{ id: string; email: string }[]>, mail).catch((e) => console.error('mail', e))
+  background(mailTo(sql, people as PromiseLike<{ id: string; email: string }[]>, mail))
+}
+function background(work: Promise<unknown>) {
+  const job = work.catch((e) => console.error('mail', e))
   // deno-lint-ignore no-explicit-any
   ;(globalThis as any).EdgeRuntime?.waitUntil?.(job)
 }
@@ -361,7 +402,7 @@ const actions: Record<string, (me: Me, i: In) => Promise<unknown>> = {
     if (added.length) {
       later(Promise.resolve(added), {
         subject: `${me.name || 'Joben'} invited you to a referral board`,
-        lines: [role === 'poster' ? `${me.name} invited you to post jobs and internships for students they vouch for.` : `${me.name} invited you to a private board of jobs and internships.`, 'Sign in with Google using this email address.'],
+        lines: [role === 'poster' ? `${me.name} invited you to post jobs and internships for students they vouch for.` : `${me.name} invited you to a private board of jobs and internships.`, 'Sign in with this email address, using Google or a code we email you.'],
         path: '', button: 'Open the board',
       })
     }
@@ -406,6 +447,8 @@ export async function handle(req: Request): Promise<Response> {
       return reply(c)
     }
     if (action === 'mailer') return reply(await mailer(input))
+    if (action === 'code.request') return reply(await requestCode(req, input))
+    if (action === 'code.login') return reply(await codeLogin(input))
     if (action === 'login') return reply(await login(input))
     if (!Object.hasOwn(actions, action)) no('Unknown action', 404)
     return reply(await actions[action](await whoami(req), input))

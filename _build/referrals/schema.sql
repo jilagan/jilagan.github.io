@@ -120,6 +120,7 @@ create table referrals.mail_queue (
   subject text not null,
   html text not null default '',
   bulk boolean not null default false,
+  urgent boolean not null default false,
   tries int not null default 0,
   at timestamptz not null default now(),
   taken_at timestamptz,
@@ -127,6 +128,19 @@ create table referrals.mail_queue (
 );
 create index on referrals.mail_queue (person_id);
 create index on referrals.mail_queue (id) where sent_at is null;
+
+-- Every request for a sign-in code. code_hash stays null when the address is not on the list.
+create table referrals.login_codes (
+  id uuid primary key default gen_random_uuid(),
+  email text not null,
+  ip text,
+  code_hash text,
+  attempts int not null default 0,
+  created_at timestamptz not null default now(),
+  used_at timestamptz
+);
+create index on referrals.login_codes (email, created_at);
+create index on referrals.login_codes (created_at);
 
 -- Second lock: no policies, so API roles get nothing even if the schema is ever exposed.
 do $$ declare t text; begin

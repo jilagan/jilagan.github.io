@@ -29,7 +29,7 @@ async function call(action, input = {}) {
     res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token && { Authorization: 'Bearer ' + token }) }, body: JSON.stringify({ ...input, action }) })
   } catch { throw new Error('No connection. Check your internet and try again.') }
   const out = await res.json().catch(() => ({ error: 'Something went wrong. Please try again.' }))
-  if (res.status === 401 && action !== 'login') { localStorage.removeItem(KEY); me = null; signIn(out.error); throw new Error('signed-out') }
+  if (res.status === 401 && !action.endsWith('login')) { localStorage.removeItem(KEY); me = null; signIn(out.error); throw new Error('signed-out') }
   if (!res.ok) throw new Error(out.error)
   return out
 }
@@ -110,12 +110,25 @@ async function route() {
 }
 
 // ── Sign in ──
+// Some schools and companies, Ateneo included, block Google sign-in for outside apps.
+function codeForm() {
+  const box = h('div')
+  const askEmail = () => box.replaceChildren(h('h2', { style: 'margin-bottom:.25rem' }, 'Or get a code by email'), h('p', { class: 'meta', style: 'margin-bottom:.75rem' }, 'Use this for Ateneo accounts, or if Google says access is blocked.'),
+    form([h('label', {}, 'Invited email address', h('input', { type: 'email', name: 'email', required: true, maxlength: 254, autocomplete: 'email' }))], 'Email me a code', async ({ email }) => { await call('code.request', { email }); askCode(email.trim()) }))
+  const askCode = (email) => {
+    box.replaceChildren(h('h2', { style: 'margin-bottom:.25rem' }, 'Enter your code'), h('p', { class: 'meta', style: 'margin-bottom:.75rem' }, `If ${email} is on the invitation list, a 6-digit code will arrive in a minute or two. Check your spam folder too.`),
+      form([h('label', {}, 'Code', h('input', { name: 'code', required: true, inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 10 }))], 'Sign in', async ({ code }) => { localStorage.setItem(KEY, (await call('code.login', { email, code })).token); await start() }, askEmail))
+    box.querySelector('input').focus()
+  }
+  askEmail()
+  return box
+}
 async function signIn(message = '') {
   const error = h('p', { class: 'error', role: 'alert' }, message)
   const slot = h('div', { id: 'gbtn' })
   app.replaceChildren(h('div', { class: 'signin' }, h('h1', {}, 'Referrals'),
     h('p', {}, 'A private board where people in industry post jobs and internships for students Joben vouches for.'),
-    slot, h('p', { class: 'meta' }, 'Access is by invitation. Sign in with the Google account that was invited. Work and school addresses that run on Gmail also work.'), error, h('p', { class: 'meta' }, h('a', { href: 'privacy.html' }, 'Privacy'))))
+    slot, codeForm(), h('p', { class: 'meta' }, 'Access is by invitation. Use the address that was invited.'), error, h('p', { class: 'meta' }, h('a', { href: 'privacy.html' }, 'Privacy'))))
   try {
     const { google_client_id } = await call('config')
     if (!google_client_id) { error.textContent = 'Google sign-in is not set up yet.'; return }
@@ -316,7 +329,7 @@ async function people() {
   const { people: all, settings } = await call('people.list')
   const invite = form([
     pick('Invite as', 'role', { student: 'Student, can apply and ask', poster: 'Friend in industry, can post' }),
-    field('Email addresses', 'emails', '', { rows: 3, max: 20000, required: true, hint: 'One or many, separated by commas or lines. They must be Google accounts.' }),
+    field('Email addresses', 'emails', '', { rows: 3, max: 20000, required: true, hint: 'One or many, separated by commas or lines. People can sign in with Google or with a code sent to this address.' }),
     field('Your note about them', 'vouch_note', '', { rows: 2, max: 1000, hint: 'Optional. For students, posters see this and the student does not.' }),
   ], 'Give access', async (v) => {
     const r = await call('people.invite', v)
@@ -341,7 +354,7 @@ async function people() {
 // While app email is off, invitations go out from the admin's own Gmail, prefilled.
 function invited(emails, role) {
   const url = location.origin + location.pathname
-  const body = `Hi,\n\nI have given you access to my private referral board for jobs and internships. ${role === 'poster' ? 'You can post openings, set when they expire, and message students I vouch for.' : 'You can apply to openings, ask about the role, and post what you are looking for.'}\n\nSign in with Google using this email address:\n${url}\n`
+  const body = `Hi,\n\nI have given you access to my private referral board for jobs and internships. ${role === 'poster' ? 'You can post openings, set when they expire, and message students I vouch for.' : 'You can apply to openings, ask about the role, and post what you are looking for.'}\n\nSign in with this email address, using Google or a code sent to you:\n${url}\n`
   const q = new URLSearchParams({ view: 'cm', fs: '1', bcc: emails.join(','), su: 'Your access to my referral board', body })
   modal('Tell them they have access', (close) => [h('p', {}, `${emails.length === 1 ? emails[0] + ' is' : emails.length + ' people are'} on the list. The email below is already written.`),
     h('div', { class: 'row', style: 'margin-top:1.25rem' }, h('a', { class: 'btn primary', href: 'https://mail.google.com/mail/?' + q, target: '_blank', rel: 'noopener', onclick: () => setTimeout(close) }, 'Open in Gmail'), h('button', { type: 'button', onclick: close }, 'Done'))])

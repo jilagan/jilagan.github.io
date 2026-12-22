@@ -4,7 +4,7 @@ const API = 'https://sdezvgwldlojltmbawil.supabase.co/functions/v1/referrals'
 // Run once by hand. Logs the client ID to store in referrals.settings.mail_client_id.
 function setup() {
   ScriptApp.getProjectTriggers().forEach((t) => ScriptApp.deleteTrigger(t))
-  ScriptApp.newTrigger('sendPending').timeBased().everyMinutes(5).create()
+  ScriptApp.newTrigger('sendPending').timeBased().everyMinutes(1).create()
   const claims = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(ScriptApp.getIdentityToken().split('.')[1])).getDataAsString())
   console.log('client id: ' + claims.aud + ' account: ' + claims.email)
 }
