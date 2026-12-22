@@ -115,7 +115,7 @@ async function signIn(message = '') {
   const slot = h('div', { id: 'gbtn' })
   app.replaceChildren(h('div', { class: 'signin' }, h('h1', {}, 'Referrals'),
     h('p', {}, 'A private board where people in industry post jobs and internships for students Joben vouches for.'),
-    slot, h('p', { class: 'meta' }, 'Access is by invitation. Sign in with the Google account that was invited. Work and school addresses that run on Gmail also work.'), error))
+    slot, h('p', { class: 'meta' }, 'Access is by invitation. Sign in with the Google account that was invited. Work and school addresses that run on Gmail also work.'), error, h('p', { class: 'meta' }, h('a', { href: 'privacy.html' }, 'Privacy'))))
   try {
     const { google_client_id } = await call('config')
     if (!google_client_id) { error.textContent = 'Google sign-in is not set up yet.'; return }
