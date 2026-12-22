@@ -68,7 +68,7 @@ textarea { min-height: 8rem; resize: vertical; }
 .chat .meta { font-size: .82rem; margin-top: .15rem; } .chat .mine .meta { text-align: right; }
 
 .signin { max-width: 27rem; margin: 0 auto; padding: 16vh 1.25rem 3rem; display: grid; gap: 1.25rem; }
-.signin h1 { font-size: 2.2rem; } #gbtn { min-height: 44px; }
+.signin h1 { font-size: 2.2rem; } #gbtn { min-height: 44px; color-scheme: light; }
 dialog { border: 1px solid var(--rule); border-radius: 10px; background: var(--paper); color: var(--ink); width: min(36rem, calc(100vw - 2rem)); padding: 1.5rem; }
 dialog::backdrop { background: rgb(10 15 22 / .5); } dialog h2 { margin-bottom: 1rem; }
 #toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: .7rem 1.1rem; border-radius: 6px; max-width: calc(100vw - 2rem); }
