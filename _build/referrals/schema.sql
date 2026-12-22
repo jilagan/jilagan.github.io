@@ -7,7 +7,9 @@ create table referrals.settings (
   id int primary key default 1 check (id = 1),
   google_client_id text not null default '',
   student_invite_only boolean not null default true,
-  mail_enabled boolean not null default false
+  mail_enabled boolean not null default false,
+  mail_sender text not null default '',
+  mail_client_id text not null default ''
 );
 insert into referrals.settings (id) values (1);
 
@@ -112,14 +114,19 @@ create table referrals.reads (
 );
 create index on referrals.reads (person_id);
 
-create table referrals.mail_log (
+create table referrals.mail_queue (
   id bigint generated always as identity primary key,
   person_id uuid references referrals.people(id) on delete cascade,
   subject text not null,
-  error text,
-  at timestamptz not null default now()
+  html text not null default '',
+  bulk boolean not null default false,
+  tries int not null default 0,
+  at timestamptz not null default now(),
+  taken_at timestamptz,
+  sent_at timestamptz
 );
-create index on referrals.mail_log (person_id);
+create index on referrals.mail_queue (person_id);
+create index on referrals.mail_queue (id) where sent_at is null;
 
 -- Second lock: no policies, so API roles get nothing even if the schema is ever exposed.
 do $$ declare t text; begin

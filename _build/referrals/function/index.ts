@@ -2,7 +2,7 @@
 // Every permission check is here, because the page is public and cannot be trusted.
 import postgres from 'npm:postgres@3.4.5'
 import { createRemoteJWKSet, jwtVerify } from 'npm:jose@5.9.6'
-import { mailTo, type Mail } from './mail.ts'
+import { done, mailTo, pull, type Mail } from './mail.ts'
 
 export const sql = postgres(Deno.env.get('SUPABASE_DB_URL')!, { prepare: false, max: 3, idle_timeout: 20 })
 const jwks = createRemoteJWKSet(new URL(Deno.env.get('GOOGLE_JWKS_URL') ?? 'https://www.googleapis.com/oauth2/v3/certs'))
@@ -69,16 +69,28 @@ async function whoami(req: Request): Promise<Me> {
 const canPost = (me: Me) => me.role !== 'student'
 const need = (ok: boolean) => { if (!ok) no('You do not have access to that.', 403) }
 
+// deno-lint-ignore no-explicit-any
+async function googleUser(token: unknown, audience: string): Promise<any> {
+  try {
+    return (await jwtVerify(String(token ?? ''), jwks, { audience, issuer: ['https://accounts.google.com', 'accounts.google.com'] })).payload
+  } catch { return no('Google sign-in failed. Please try again.', 401) }
+}
+
+// The mail script proves who it is with a Google ID token for the sender's account, issued to that one script.
+async function mailer(input: In) {
+  const [cfg] = await sql`select mail_sender, mail_client_id from referrals.settings`
+  if (!cfg.mail_sender || !cfg.mail_client_id) no('Email is not set up.', 503)
+  const g = await googleUser(input.token, cfg.mail_client_id)
+  if (!g.email_verified || String(g.email).toLowerCase() !== cfg.mail_sender) no('You do not have access to that.', 403)
+  if (Array.isArray(input.sent) && input.sent.length) await done(sql, input.sent.filter((x: unknown) => /^\d{1,18}$/.test(String(x))).map(String))
+  const limit = Math.min(Math.max(Math.trunc(Number(input.limit) || 0), 0), 50)
+  return { mail: limit ? await pull(sql, limit) : [] }
+}
+
 async function login(input: In) {
   const [cfg] = await sql`select * from referrals.settings`
   if (!cfg.google_client_id) no('Google sign-in is not set up yet.', 503)
-  // deno-lint-ignore no-explicit-any
-  let g: any
-  try {
-    g = (await jwtVerify(String(input.credential ?? ''), jwks, {
-      audience: cfg.google_client_id, issuer: ['https://accounts.google.com', 'accounts.google.com'],
-    })).payload
-  } catch { no('Google sign-in failed. Please try again.', 401) }
+  const g = await googleUser(input.credential, cfg.google_client_id)
   const email = String(g.email ?? '').toLowerCase()
   // Google vouches for ownership of an address only when it hosts it: Gmail itself or a Workspace domain (hd).
   if (!g.email_verified || !(email.endsWith('@gmail.com') || g.hd)) {
@@ -204,7 +216,7 @@ const actions: Record<string, (me: Me, i: In) => Promise<unknown>> = {
     }
     const [r] = await sql`insert into referrals.opportunities ${sql({ ...v, poster_id: me.id })} returning id`
     later(sql`select id, email from referrals.people where role = 'student' and active and notify_posts and first_login_at is not null`,
-      { subject: `New ${v.kind}: ${v.title} at ${v.company}`, lines: [`${me.name} posted a new ${v.kind}: ${v.title} at ${v.company}.`, `Open until ${v.expires_on}.`], path: `#/o/${r.id}`, button: 'See the details' })
+      { subject: `New ${v.kind}: ${v.title} at ${v.company}`, lines: [`${me.name} posted a new ${v.kind}: ${v.title} at ${v.company}.`, `Open until ${v.expires_on}.`], path: `#/o/${r.id}`, button: 'See the details', bulk: true })
     return r
   },
   async 'opportunities.close'(me, i) {
@@ -260,7 +272,7 @@ const actions: Record<string, (me: Me, i: In) => Promise<unknown>> = {
     if (n >= 5) no('You already have 5 open posts. Close one first.')
     const [r] = await sql`insert into referrals.seeks ${sql({ ...v, student_id: me.id })} returning id`
     later(sql`select id, email from referrals.people where role <> 'student' and active and notify_posts and first_login_at is not null`,
-      { subject: `${me.name} is looking for: ${v.title}`, lines: [`${me.name} is looking for: ${v.title} (${v.kind}).`, v.description], path: '#/seeking', button: 'See the post' })
+      { subject: `${me.name} is looking for: ${v.title}`, lines: [`${me.name} is looking for: ${v.title} (${v.kind}).`, v.description], path: '#/seeking', button: 'See the post', bulk: true })
     return r
   },
   async 'seeks.close'(me, i) {
@@ -363,6 +375,12 @@ const actions: Record<string, (me: Me, i: In) => Promise<unknown>> = {
     if (!r) missing()
     if (!i.active) await sql`delete from referrals.sessions where person_id = ${id}`
   },
+  // Also deletes the person's posts, applications and conversations.
+  async 'people.delete'(me, i) {
+    need(me.role === 'admin')
+    const [r] = await sql`delete from referrals.people where id = ${uuid(i.id)} and role <> 'admin' returning id`
+    if (!r) missing()
+  },
   async 'settings.save'(me, i) {
     need(me.role === 'admin')
     await sql`update referrals.settings set student_invite_only = ${i.student_invite_only !== false}`
@@ -387,6 +405,7 @@ export async function handle(req: Request): Promise<Response> {
       const [c] = await sql`select google_client_id from referrals.settings`
       return reply(c)
     }
+    if (action === 'mailer') return reply(await mailer(input))
     if (action === 'login') return reply(await login(input))
     if (!Object.hasOwn(actions, action)) no('Unknown action', 404)
     return reply(await actions[action](await whoami(req), input))

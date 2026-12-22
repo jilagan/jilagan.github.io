@@ -320,7 +320,7 @@ async function people() {
     field('Your note about them', 'vouch_note', '', { rows: 2, max: 1000, hint: 'Optional. For students, posters see this and the student does not.' }),
   ], 'Give access', async (v) => {
     const r = await call('people.invite', v)
-    toast(dots(r.added.length && `${r.added.length} added`, r.skipped.length && `${r.skipped.length} already on the list`))
+    toast(dots(r.added.length && `${r.added.length} added${settings.mail_enabled ? ' and emailed' : ''}`, r.skipped.length && `${r.skipped.length} already on the list`))
     if (r.added.length && !settings.mail_enabled) invited(r.added, v.role)
     await route()
   })
@@ -329,7 +329,8 @@ async function people() {
   p.vouch_note && h('p', { class: 'note' }, p.vouch_note),
   p.role !== 'admin' && h('div', { class: 'row' }, btn('Edit note', () => modal(`Note about ${p.name || p.email}`, (close) => form([field('Note', 'vouch_note', p.vouch_note, { rows: 4, max: 1000 })], 'Save', async (v) => { await call('people.update', { id: p.id, active: p.active, vouch_note: v.vouch_note }); close(); route() }, close)), 'plain'),
     p.active ? btn('Remove access', () => confirmBox('Remove access?', `${p.name || p.email} will be signed out and their posts hidden. You can restore access later.`, 'Remove access', async () => { await call('people.update', { ...p, active: false }); route() }), 'plain')
-      : btn('Restore access', async () => { await call('people.update', { ...p, active: true }); route() }, 'plain')))
+      : btn('Restore access', async () => { await call('people.update', { ...p, active: true }); route() }, 'plain'),
+    btn('Delete', () => confirmBox(`Delete ${p.name || p.email}?`, 'This deletes the account with its posts, applications and conversations. It cannot be undone.', 'Delete', async () => { await call('people.delete', { id: p.id }); toast('Deleted.'); route() }), 'plain')))
   return [h('div', { class: 'head' }, h('h1', {}, 'People')), invite,
     h('section', { class: 'section' }, h('h2', {}, 'Who can join as a student'), h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: settings.student_invite_only, onchange: async (e) => {
       const box = e.target
