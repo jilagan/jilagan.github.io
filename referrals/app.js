@@ -116,8 +116,10 @@ function codeForm() {
   const askEmail = () => box.replaceChildren(h('h2', { style: 'margin-bottom:.25rem' }, 'Or get a code by email'), h('p', { class: 'meta', style: 'margin-bottom:.75rem' }, 'Use this for Ateneo accounts, or if Google says access is blocked.'),
     form([h('label', {}, 'Invited email address', h('input', { type: 'email', name: 'email', required: true, maxlength: 254, autocomplete: 'email' }))], 'Email me a code', async ({ email }) => { await call('code.request', { email }); askCode(email.trim()) }))
   const askCode = (email) => {
-    box.replaceChildren(h('h2', { style: 'margin-bottom:.25rem' }, 'Enter your code'), h('p', { class: 'meta', style: 'margin-bottom:.75rem' }, `If ${email} is on the invitation list, a 6-digit code will arrive within five minutes. Check your spam folder too.`),
-      form([h('label', {}, 'Code', h('input', { name: 'code', required: true, inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 10 }))], 'Sign in', async ({ code }) => { localStorage.setItem(KEY, (await call('code.login', { email, code })).token); await start() }, askEmail))
+    const note = h('span')
+    box.replaceChildren(h('h2', { style: 'margin-bottom:.25rem' }, 'Enter your code'), h('p', { class: 'meta', style: 'margin-bottom:.75rem' }, `If ${email} was invited, a 6-digit code will arrive within five minutes. If nothing comes, check your spam folder, then make sure this is the exact address that was invited.`),
+      form([h('label', {}, 'Code', h('input', { name: 'code', required: true, inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 10 }))], 'Sign in', async ({ code }) => { localStorage.setItem(KEY, (await call('code.login', { email, code })).token); await start() }, askEmail),
+      h('p', { class: 'meta', role: 'status', style: 'margin-top:.75rem' }, btn('Send a new code', async () => { await call('code.request', { email }); note.textContent = ' Requested. Only the newest code works.' }), note))
     box.querySelector('input').focus()
   }
   askEmail()
