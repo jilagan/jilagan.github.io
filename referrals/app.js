@@ -116,7 +116,7 @@ function codeForm() {
   const askEmail = () => box.replaceChildren(h('h2', { style: 'margin-bottom:.25rem' }, 'Or get a code by email'), h('p', { class: 'meta', style: 'margin-bottom:.75rem' }, 'Use this for Ateneo accounts, or if Google says access is blocked.'),
     form([h('label', {}, 'Invited email address', h('input', { type: 'email', name: 'email', required: true, maxlength: 254, autocomplete: 'email' }))], 'Email me a code', async ({ email }) => { await call('code.request', { email }); askCode(email.trim()) }))
   const askCode = (email) => {
-    box.replaceChildren(h('h2', { style: 'margin-bottom:.25rem' }, 'Enter your code'), h('p', { class: 'meta', style: 'margin-bottom:.75rem' }, `If ${email} is on the invitation list, a 6-digit code will arrive in a minute or two. Check your spam folder too.`),
+    box.replaceChildren(h('h2', { style: 'margin-bottom:.25rem' }, 'Enter your code'), h('p', { class: 'meta', style: 'margin-bottom:.75rem' }, `If ${email} is on the invitation list, a 6-digit code will arrive within five minutes. Check your spam folder too.`),
       form([h('label', {}, 'Code', h('input', { name: 'code', required: true, inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 10 }))], 'Sign in', async ({ code }) => { localStorage.setItem(KEY, (await call('code.login', { email, code })).token); await start() }, askEmail))
     box.querySelector('input').focus()
   }
