@@ -69,8 +69,9 @@ section{margin-top:22px}
 <h2>Model in brief</h2>
 <p>Three staff levels (junior, mid, senior) move each year through attrition and promotion. AI follows an S-curve and takes over junior production hours. Each AI-produced hour adds verification work for mids and seniors. Under grow or go, juniors who are passed over leave, and the firm hires juniors and promotes staff only for the work it could staff the year before, so it shrinks to fit its capacity. Under grow and retain, attrition is lower, pay carries a premium, training and mentoring cost more, and junior intake is set so the pipeline can fill mid and senior need three years ahead. Mids and seniors the firm cannot grow must be hired from the market, which supplies a limited number each year at a premium. The firm hires them only up to the share of demand it can actually staff. When the firm lacks seniors or mids, it can staff only part of the demand and loses that revenue.</p>
 <p>Hourly pricing bills the hours worked, so AI cuts junior revenue directly. Fixed fees hold the price but clients claw back part of the AI savings at each re-bid. Retainers claw back less, but clients pay for continuity and leave when senior attrition is high. Value is discounted profit over 20 years plus a multiple of year-20 profit.</p>
-<p>Work also runs over its estimated hours. In the base case the overrun starts at about 5% and rises to about 26% as AI takes over junior work. Under hourly billing the client pays for all the extra hours. Under a retainer the client pays for half, and under a fixed fee the firm absorbs them all. This is why hourly billing has the highest value in the base case and fixed fees the lowest.</p>
-<p>Three compounding effects are off in the base case. A tenure premium raises price or win rate when senior attrition is low. Client relationships add demand growth under the same condition. Reputation loss removes part of any demand the firm could not staff from all later years. In the base case, grow and retain with hourly billing becomes the most valuable option at a tenure premium of about 5%, or at about 2.7 points of extra yearly growth. Reputation loss alone never flips the ranking. Two more sliders add the vicious loop of turned-down business: overhead the firm keeps when it turns work down, and a cap that pays for development only from last year's profit. With all overhead kept, the tenure premium needed falls to about 2%.</p>
+<p>Work also runs over its estimated hours. The base case holds overruns at 27% of estimated hours. We assume requirements creep continues as before and that AI does not change it. A slider lets overruns rise or fall with AI. Under hourly billing the client pays for all the extra hours. Under a retainer the client pays for half, and under a fixed fee the firm absorbs them all. This is why hourly billing has the highest value in the base case and fixed fees the lowest.</p>
+<p>Staff are salaried under every pricing model. The base case assumes each person bills 1,500 hours a year, about 75% of working time. Three sliders add bench time, which the firm pays for and cannot bill. When hourly and fixed-fee staff are benched for about 11% of billable time and retainer staff are not, a retainer matches hourly billing for grow or go.</p>
+<p>Three compounding effects are off in the base case. A tenure premium raises price or win rate when senior attrition is low. Client relationships add demand growth under the same condition. Reputation loss removes part of any demand the firm could not staff from all later years. In the base case, grow and retain with hourly billing becomes the most valuable option at a tenure premium of about 6%, or at about 3.7 points of extra yearly growth. Reputation loss alone never flips the ranking. Two more sliders add the vicious loop of turned-down business: overhead the firm keeps when it turns work down, and a cap that pays for development only from last year's profit. With all overhead kept, the tenure premium needed falls to about 4%.</p>
 <p>The industry talent pool is also off in the base case. When it is on, the supply of experienced hires follows the number of juniors the industry took on six years earlier, so fewer are available and they cost more when most firms cut junior hiring.</p>
 </section>
 <section class="card">
@@ -89,6 +90,7 @@ section{margin-top:22px}
 <li>Autor, D., &amp; Thompson, N. (2025). Expertise. <i>Journal of the European Economic Association</i>.</li>
 <li>Galanter, M., &amp; Palay, T. (1991). <i>Tournament of Lawyers</i>. University of Chicago Press.</li>
 <li>Malos, S. B., &amp; Campion, M. A. (1995). An options-based model of career mobility in professional service firms. <i>Academy of Management Review</i>, 20(3).</li>
+<li>Budden, C. (2026). The truth about billable utilization. <a href="https://spiresearch.com/the-truth-about-billable-utilization/">SPI Research</a></li>
 </ul>
 </section>
 </main>
@@ -106,6 +108,14 @@ section{margin-top:22px}
     aiMax: 0.7, aiSpeed: 0.6, aiMid: 5, ai0: 0.05,
     verify: 0.15,                // extra judgment hours per AI-produced hour (verification burden)
     aiCostPerHour: 10,           // AI cost per production hour it replaces
+    aiCostTrend: 0,              // yearly change in AI cost per replaced hour (-0.3 = falls 30%/yr, +0.2 = rises 20%/yr)
+    aiReworkMult: 1,             // AI hours per overrun hour relative to planned hours (agents re-run checks and fixes)
+    aiPassHr: 0, aiPassRt: 0,    // share of AI cost billed to the client under hourly / retainer (fixed fee absorbs it)
+    clawTenureCut: 0,            // share of clawback avoided at retain-level senior attrition (setup shaped by experienced staff is harder for clients to see through; assumption, off)
+    knowKeep: 0,                 // share of a leaver's know-how the firm's AI setup keeps (assumption, off)
+    knowAge: 0,                  // share of kept know-how that goes stale each year unless staff who stay renew it
+    knowToPremium: false,        // if true, kept know-how also earns part of the client premium for stable teams
+    aiSetupCost: 0,              // fixed yearly cost of the firm's own AI setup, USD
     // rates and salaries (rule of thirds: revenue ~ 3x salaries, Maister 1993)
     rateJ: 90, rateM: 170, rateS: 280,
     salJ: 40000, salM: 80000, salS: 160000,
@@ -122,21 +132,25 @@ section{margin-top:22px}
     turnoverCost: 0.5,           // ramp-up and lost client knowledge per leaver, as share of salary (scaled by level below)
     discount: 0.10,
     // compounding effects (off in the base case)
-    repFeedback: 0,
+    repFeedback: 0,              // share of unmet demand that is lost for good each year (reputation)
     fixedOverhead: 0,            // share of overhead sized to the full market the firm covers, kept when it turns work down
-    devBudget: 0,                // if > 0, development spending (juniors above production need, training, mentoring) is capped at this share of last year's profit              // share of unmet demand that is lost for good each year (reputation)
+    devBudget: 0,                // if > 0, development spending (juniors above production need, training, mentoring) is capped at this share of last year's profit
     relGrowth: 0,                // extra demand growth per year from long client relationships, at retain-level senior attrition
     tenurePremium: 0,            // price or win-rate premium from senior tenure, at retain-level senior attrition
     // industry talent pool (off in the base case): experienced hires come from juniors the whole industry trained years earlier
     poolSens: 0,                 // 0 = fixed lateral supply; 1 = lateral supply moves one for one with industry junior intake
     industryGoShare: 0.8,        // share of the industry that runs grow or go and hires juniors only for production need
     poolLag: 6,                  // years from junior intake to experienced-hire supply
-    // scope risk: work runs over its estimated hours; base case 5% rising with AI (about 26% at 70% AI share)
-    scopeRisk: 0.05,             // mean overrun as share of estimated hours (about 0.27 for IT projects, Flyvbjerg & Budzier 2011)
+    // scope risk: work runs over its estimated hours; base case constant 27%, assuming past overruns continue and AI does not change them
+    scopeRisk: 0.27,             // overrun as share of estimated hours (average cost overrun of IT projects, Flyvbjerg & Budzier 2011)
     hrScopeShare: 1.0,           // share of overrun hours the client pays for under hourly billing (the rest is written off)
     rtScopeShare: 0.5,           // share of overrun hours the client pays for under a retainer (renegotiation clause)
-    scopeAI: 0.3,                // extra overrun per unit of AI share of junior work (AI-built work adds rework and checking)
+    scopeAI: 0,                  // change in overrun per unit of AI share of junior work (0.3 = rises, -0.3 = falls); we found no direct evidence
     scopeTenureCut: 0,           // share of overrun avoided at retain-level senior attrition (assumption, off by default)
+    // bench: salaried staff with no billable work beyond the non-billable time already inside 1,500 hours a year
+    benchHourly: 0, benchFixed: 0, benchRetainer: 0, // idle share of paid billable capacity, by pricing model
+    benchRetain: 0,              // extra idle share under grow and retain, which does not release staff
+    benchAbsorb: 0,              // share of idle capacity that can take on overrun work (1 = overruns fill the bench first)
     exitMultiple: 8,             // run-rate profit multiple for value at the horizon
     // policies
     policies: {
@@ -166,18 +180,25 @@ section{margin-top:22px}
     let prevProfit = baseRev * 0.25;
     // 0 at grow-or-go senior attrition (8%), 1 at grow-and-retain (5%)
     const tenureIdx = Math.max(0, (0.08 - pol.aS) / 0.03);
+    // know-how kept by AI: closes part of the gap to retain level; ageing erodes it unless staff stay (renewal scales with tenureIdx)
+    const keepEff = p.knowKeep * Math.pow(1 - p.knowAge * (1 - tenureIdx), 5);
+    const setupIdx = tenureIdx + keepEff * (1 - tenureIdx);
+    const premIdx = p.knowToPremium ? setupIdx : tenureIdx;
     let rep = 1;
     let servedPrev = 1;
     // overrun hours scale every level's work; who pays for them depends on pricing
     const omAt = (a) => 1 + (p.scopeRisk + p.scopeAI * a) * (1 - p.scopeTenureCut * tenureIdx);
+    const b0 = Math.min(0.9, p[{ hourly: 'benchHourly', fixed: 'benchFixed', retainer: 'benchRetainer' }[pricingKey]] + (pol.pipeline ? p.benchRetain : 0));
+    // paid capacity per hour of planned work: overruns first use the part of the bench that can absorb them
+    const benchAt = (om) => { const idle = om * b0 / (1 - b0); return (om + idle - p.benchAbsorb * Math.min(idle, om - 1)) / om; };
     const needAt = (t) => {
-      const d = Math.pow(1 + p.growth + p.relGrowth * tenureIdx, t) * rep, a = ai(p, t), om = omAt(a);
-      const prod = prod0 * d * om, aiHours = prod * a;
+      const d = Math.pow(1 + p.growth + p.relGrowth * tenureIdx, t) * rep, a = ai(p, t), om = omAt(a), k = benchAt(om);
+      const prod = prod0 * d * om, aiHours = prod0 * d * (1 + (om - 1) * p.aiReworkMult) * a;
       return {
-        a, d, aiHours, om,
-        J: prod * (1 - a) / h,
-        M: (jm0 * d * om + aiHours * p.verify * 0.6) / h,
-        S: (js0 * d * om + aiHours * p.verify * 0.4) / h / (1 - pol.mentoring),
+        a, d, aiHours, om, k,
+        J: k * prod * (1 - a) / h,
+        M: k * (jm0 * d * om + aiHours * p.verify * 0.6) / h,
+        S: k * (js0 * d * om + aiHours * p.verify * 0.4) / h / (1 - pol.mentoring),
       };
     };
     // industry junior intake relative to t=0: grow-or-go firms cut intake as AI takes junior work; the rest keep it
@@ -233,24 +254,26 @@ section{margin-top:22px}
       if (pricingKey === 'hourly') {
         const prodBill = Math.min(J, need.J) * h * p.rateJ + Math.max(0, J - need.J) * h * p.apprenticeBill * p.rateJ;
         rev = prodBill + need.M * h * p.rateM + need.S * (1 - pol.mentoring) * h * p.rateS;
-        rev *= (1 + p.hrScopeShare * (om - 1)) / om;
+        rev *= (1 + p.hrScopeShare * (om - 1)) / om / need.k; // idle hours are paid but not billed
       } else if (pricingKey === 'fixed') {
-        rev = baseRev * d - p.ffErosion * a * baseRevProd * d;
+        rev = baseRev * d - p.ffErosion * (1 - p.clawTenureCut * setupIdx) * a * baseRevProd * d;
       } else {
         const cont = Math.max(0, 1 - p.rtContinuity * Math.max(0, pol.aS - 0.05));
-        rev = (baseRev * d - p.rtErosion * a * baseRevProd * d) * cont * (1 + p.rtScopeShare * (om - 1));
+        rev = (baseRev * d - p.rtErosion * (1 - p.clawTenureCut * setupIdx) * a * baseRevProd * d) * cont * (1 + p.rtScopeShare * (om - 1));
       }
-      rev *= served * (1 + p.tenurePremium * tenureIdx);
+      rev *= served * (1 + p.tenurePremium * premIdx);
       // costs
       const prem = 1 + pol.premium;
       const sal = (J * p.salJ + (M - latM) * p.salM + (S - lat) * p.salS) * prem + latM * p.salM * (1 + (lp - 1) / 2) + lat * p.salS * lp;
       const train = J * p.salJ * pol.training;
       const recruit = (hireJ * p.salJ + hireM * p.salM * 1.5 + lat * p.salS * lp * 1.5) * p.hireCost;
-      const aiCost = need.aiHours * served * p.aiCostPerHour;
-      const churn = p.turnoverCost * (leaveJ * p.salJ * 0.5 + leaveM * p.salM * 1.0 + leaveS * p.salS * 1.5);
+      const aiCost = need.aiHours * served * p.aiCostPerHour * Math.pow(1 + p.aiCostTrend, t - 1);
+      if (pricingKey === 'hourly') rev += p.aiPassHr * aiCost * (1 + p.tenurePremium * tenureIdx);
+      else if (pricingKey === 'retainer') rev += p.aiPassRt * aiCost * (1 + p.tenurePremium * tenureIdx);
+      const churn = (1 - p.knowKeep) * p.turnoverCost * (leaveJ * p.salJ * 0.5 + leaveM * p.salM * 1.0 + leaveS * p.salS * 1.5);
       const baseSal = J * p.salJ + M * p.salM + S * p.salS;
       const fullSal = need.J * p.salJ + need.M * p.salM + need.S * p.salS;
-      const cost = sal + p.overhead * ((1 - p.fixedOverhead) * baseSal + p.fixedOverhead * Math.max(baseSal, fullSal)) + train + recruit + aiCost + churn;
+      const cost = sal + p.overhead * ((1 - p.fixedOverhead) * baseSal + p.fixedOverhead * Math.max(baseSal, fullSal)) + train + recruit + aiCost + churn + p.aiSetupCost;
       const profit = rev - cost;
       prevProfit = profit;
       rep *= 1 - p.repFeedback * (1 - served);
@@ -301,11 +324,14 @@ const SL = [
  ['fixedOverhead','Vicious loop: share of overhead kept when work is turned down',0,1,0.05,v=>Math.round(v*100)+'%','Off in base case. Offices, partners and systems sized to the market the firm covers',true],
  ['poolSens','Industry talent pool: how far lateral supply follows industry junior intake',0,1,0.05,v=>v===0?'off':Math.round(v*100)+'%','Off in base case. When most firms stop training juniors, fewer experienced hires exist years later and they cost more',true],
  ['industryGoShare','Industry talent pool: share of the industry running grow or go',0,1,0.05,v=>Math.round(v*100)+'%','Used only when the talent pool is on. 100% with deep AI approximates an industry of one-person firms',true],
- ['scopeRisk','Scope risk: average overrun as share of estimated hours',0,0.5,0.01,v=>v===0?'off':Math.round(v*100)+'%','Base case 5% at the start, rising with AI (see next slider). About 27% for IT projects (Flyvbjerg & Budzier, 2011); lower for routine audit and accounting work',true],
- ['scopeAI','Scope risk: extra overrun as AI takes over junior work (per unit of AI share)',-0.3,1,0.05,v=>Math.round(v*100)+'%','Base case 30%: overrun rises from 5% to about 26% when AI does 70% of junior work. AI-built work adds rework and checking. Negative values mean overruns fall as AI spreads',true],
+ ['scopeRisk','Scope risk: average overrun as share of estimated hours',0,0.5,0.01,v=>v===0?'off':Math.round(v*100)+'%','Assumption that past overruns continue; 27% is the average cost overrun of IT projects (Flyvbjerg & Budzier, 2011). Lower for routine audit and accounting work',true],
+ ['scopeAI','Scope risk: extra overrun as AI takes over junior work (per unit of AI share)',-0.3,1,0.05,v=>Math.round(v*100)+'%','Base case 0, because we found no direct evidence. Positive values mean overruns rise as AI spreads, negative values mean they fall',true],
  ['hrScopeShare','Scope risk: share of overrun hours billed under hourly pricing',0,1,0.05,v=>Math.round(v*100)+'%','Used only when scope risk is on. The rest is written off',true],
  ['rtScopeShare','Scope risk: share of overrun hours the client pays under a retainer',0,1,0.05,v=>Math.round(v*100)+'%','Used only when scope risk is on. Renegotiation clauses share overruns; fixed fees leave them all with the firm',true],
  ['scopeTenureCut','Scope risk: share of overruns avoided with a stable senior team',0,0.5,0.05,v=>Math.round(v*100)+'%','Assumption, off by default. Applies in full at grow-and-retain senior attrition',true],
+ ['benchHourly','Bench time: idle share of billable capacity, hourly billing',0,0.3,0.01,v=>v===0?'off':Math.round(v*100)+'%','Off in base case, which assumes 1,500 billable hours (75% of 2,000). Average utilization of 67.6% in 2025 (Budden, 2026) equals about 10%',true],
+ ['benchFixed','Bench time: idle share of billable capacity, fixed fee',0,0.3,0.01,v=>v===0?'off':Math.round(v*100)+'%','Off in base case, which assumes 1,500 billable hours (75% of 2,000). Average utilization of 67.6% in 2025 (Budden, 2026) equals about 10%',true],
+ ['benchRetainer','Bench time: idle share of billable capacity, retainer',0,0.3,0.01,v=>v===0?'off':Math.round(v*100)+'%','Off in base case, which assumes 1,500 billable hours (75% of 2,000). Average utilization of 67.6% in 2025 (Budden, 2026) equals about 10%',true],
  ['devBudget','Development paid from surplus: cap as share of last year\'s profit (0 = no cap)',0,1,0.05,v=>v===0?'off':Math.round(v*100)+'%','Off in base case. Caps grow-and-retain extra juniors, training and mentoring',true],
 ];
 const FIXED = [
@@ -406,7 +432,7 @@ render();
 // Monte Carlo
 const RANGES = Object.fromEntries(SL.filter(s=>!s[7]).map(s=>[s[0],[s[2],s[3]]]));
 // scope-risk inputs are drawn in the Monte Carlo over these ranges, after the policy inputs, as in mc.js
-const MC_SCOPE = {scopeRisk:[0,0.10], scopeAI:[0.1,0.5], hrScopeShare:[0.5,1.0], rtScopeShare:[0.25,0.75]};
+const MC_SCOPE = {scopeRisk:[0.05,0.40], scopeAI:[0,0], hrScopeShare:[0.5,1.0], rtScopeShare:[0.25,0.75]};
 document.getElementById('nRuns').oninput = e => document.getElementById('nOut').textContent = (+e.target.value).toLocaleString();
 function runMC(N, done){
   let seed = 42; const rnd = () => { seed = (seed*1664525+1013904223)%4294967296; return seed/4294967296; };

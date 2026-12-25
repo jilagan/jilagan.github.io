@@ -1,4 +1,4 @@
-<p>This tutorial takes you through the <a href="{sim}">talent policy and pricing simulator</a> in seven steps. You do not need to have read the paper. Each step has a link that opens the simulator with the sliders already set.</p>
+<p>This tutorial takes you through the <a href="{sim}">talent policy and pricing simulator</a> in eight steps. You do not need to have read the paper. Each step has a link that opens the simulator with the sliders already set.</p>
 
 <h2>What the simulator does</h2>
 <p>It follows an imaginary 1,000-person professional services firm for 20 years while AI takes over more of the work that junior staff used to do. You compare two ways of managing staff:</p>
@@ -10,40 +10,43 @@
 
 <h2>Step 1. Read the starting page</h2>
 <p><a href="{sim}">Open the simulator</a>. The box near the top names the combination with the highest 20-year value. The charts below it use color for pricing (blue is hourly, orange is fixed fee, green is retainer). Dashed lines are grow or go and solid lines are grow and retain.</p>
-<figure><img src="base.png" width="780" height="722" alt="Four charts at the starting settings: operating margin, share of demand the firm can staff, experienced staff against need, and 20-year value. Grow or go with hourly billing has the highest value at $816 million."><figcaption>The four charts at the starting settings</figcaption></figure>
+<figure><img src="base.png" width="782" height="731" alt="Four charts at the starting settings: operating margin, share of demand the firm can staff, experienced staff against need, and 20-year value. Grow or go with hourly billing has the highest value at $871 million."><figcaption>The four charts at the starting settings</figcaption></figure>
 <ul>
 <li><b>Operating margin</b> is profit as a share of revenue each year.</li>
 <li><b>Share of demand the firm can staff</b> falls below 100% when the firm has too few mid-level or senior people and has to turn work down.</li>
 <li><b>Experienced staff against need</b> shows whether the shortage is in mid-level or senior staff.</li>
 <li><b>20-year value</b> adds up the profits, discounted to today, plus a value for the firm at the end.</li>
 </ul>
-<p>At the starting settings, grow or go with hourly billing is worth the most at $816M, but by year 20 it can staff only 77% of its demand. Grow and retain with hourly billing is worth $636M and staffs all of it. Hover over a line chart to see the numbers for any year.</p>
+<p>At the starting settings, grow or go with hourly billing is worth the most at $871M, but by year 20 it can staff only 79% of its demand. Grow and retain with hourly billing is worth $634M and staffs all of it. Hover over a line chart to see the numbers for any year.</p>
 
 <h2>Step 2. Change how much work AI takes over</h2>
-<p>Move <b>Peak share of junior work done by AI</b> from 70% to 90%, or <a href="{sim}#aiMax=0.9">open this setting</a>. Grow or go now staffs only 53% of demand in year 20, because it hires fewer juniors and later runs short of mid-level staff. Then move the slider to 40%. The shortage disappears and both policies staff all their work.</p>
+<p>Move <b>Peak share of junior work done by AI</b> from 70% to 90%, or <a href="{sim}#aiMax=0.9">open this setting</a>. Grow or go now staffs only 54% of demand in year 20, because it hires fewer juniors and later runs short of mid-level staff. Then move the slider to 40%. The shortage disappears and both policies staff all their work.</p>
 
 <h2>Step 3. Change how far the work runs over</h2>
-<p>Projects often take more hours than planned. In the simulator, the client pays for all the extra hours under hourly billing, pays for half of them under a retainer and pays for none under a fixed fee. The overrun starts at 5% and grows as AI takes over junior work. That is why the fixed fee is worth so little at the starting settings. Try three cases:</p>
+<p>Projects often take more hours than planned. In the simulator, the client pays for all the extra hours under hourly billing, pays for half of them under a retainer and pays for none under a fixed fee. The starting settings hold the overrun at 27% of the planned hours, the average cost overrun in a study of IT projects. This assumes that requirements creep continues and that AI does not change it. The firm absorbs all of it under a fixed fee, which is why the fixed fee is worth only $236M for grow or go. Try three cases:</p>
 <ul>
-<li><b>Predictable work</b>, such as routine audit and accounting. <a href="{sim}#scopeRisk=0.05&amp;scopeAI=0">Open this setting</a>, which keeps overruns at 5%. The three pricing models come close together for grow or go: $736M hourly, $689M with a retainer and $682M with a fixed fee.</li>
-<li><b>Risky work</b>, such as software projects. <a href="{sim}#scopeRisk=0.27&amp;scopeAI=0">Open this setting</a>, which keeps overruns at 27%. Grow or go is worth $871M with hourly billing and only $236M with a fixed fee.</li>
-<li><b>Clients who refuse to pay for all the extra hours.</b> <a href="{sim}#hrScopeShare=0.5">Open this setting</a>, where clients billed by the hour pay for only half of them. Hourly billing drops to $556M for grow or go, and the retainer takes the lead at $584M.</li>
+<li><b>Predictable work</b>, such as routine audit and accounting. <a href="{sim}#scopeRisk=0.05">Open this setting</a>, which lowers the overrun to 5%. The three pricing models come close together for grow or go: $736M hourly, $689M with a retainer and $682M with a fixed fee.</li>
+<li><b>Overruns that rise with AI.</b> <a href="{sim}#scopeRisk=0.05&amp;scopeAI=0.3">Open this setting</a>, where the overrun starts at 5% and grows to about 26% as AI takes over junior work. Hourly billing still has the highest value for grow or go at $816M, and the fixed fee is worth $379M.</li>
+<li><b>Clients who refuse to pay for all the extra hours.</b> <a href="{sim}#hrScopeShare=0.5">Open this setting</a>, where clients billed by the hour pay for only half of them. Hourly billing drops to $511M for grow or go, and the retainer takes the lead at $539M.</li>
 </ul>
 
-<h2>Step 4. Change who keeps the savings from AI</h2>
-<p>When AI makes work cheaper, clients ask for lower prices, and the two "claw back" sliders set how much of the saving they get. Start from the predictable work case and move the fixed fee one from 50% to 30%, or <a href="{sim}#scopeRisk=0.05&amp;scopeAI=0&amp;ffErosion=0.3">open this setting</a>. Grow or go with a fixed fee now has the highest value at $772M. In this model a fixed fee does best when the work is predictable and the firm keeps most of the saving.</p>
+<h2>Step 4. Add bench time</h2>
+<p>Staff are on salary under every pricing model, so the firm pays them even when they have no client work. The starting settings assume each person bills 1,500 hours a year, about 75% of working time. The three <b>Bench time</b> sliders add idle time on top of that. A retainer brings in a steady fee, so its staff may be idle less often. <a href="{sim}#benchHourly=0.12&amp;benchFixed=0.12">Open this setting</a>, where hourly and fixed-fee staff are idle for 12% of their billable time and retainer staff are not. Hourly billing drops to $511M for grow or go, and the retainer has the highest value at $539M.</p>
 
-<h2>Step 5. Find out when keeping juniors pays off</h2>
-<p>Click <b>Reset to base case</b> first. Move <b>Compounding: price or win-rate premium from senior tenure</b> to 5.5%, or <a href="{sim}#tenurePremium=0.055">open this setting</a>. This assumes clients pay more for a team whose senior people stay. Grow and retain with hourly billing now has the highest value, $834M against $816M for grow or go.</p>
-<figure><img src="tenure.png" width="780" height="722" alt="The same four charts with a 5.5% tenure premium. Grow and retain with hourly billing now has the highest value at $834 million, against $816 million for grow or go with hourly billing."><figcaption>With a 5.5% tenure premium, grow and retain with hourly billing leads in the value chart</figcaption></figure>
+<h2>Step 5. Change who keeps the savings from AI</h2>
+<p>When AI makes work cheaper, clients ask for lower prices, and the two "claw back" sliders set how much of the saving they get. Start from the predictable work case and move the fixed fee one from 50% to 30%, or <a href="{sim}#scopeRisk=0.05&amp;ffErosion=0.3">open this setting</a>. Grow or go with a fixed fee now has the highest value at $772M. In this model a fixed fee does best when the work is predictable and the firm keeps most of the saving.</p>
 
-<h2>Step 6. See what happens when the whole industry stops training juniors</h2>
-<p>Reset again. Move <b>Industry talent pool: how far lateral supply follows industry junior intake</b> to 100%, or <a href="{sim}#poolSens=1">open this setting</a>. A firm that does not train its own people has to hire experienced staff from the market. With this slider on, there are fewer of them to hire and they cost more. Grow or go with hourly billing then staffs 57% of demand in year 20 and its value falls to $727M. Grow and retain does not change, because it trains its own staff.</p>
+<h2>Step 6. Find out when keeping juniors pays off</h2>
+<p>Click <b>Reset to base case</b> first. Move <b>Compounding: price or win-rate premium from senior tenure</b> to 7%, or <a href="{sim}#tenurePremium=0.07">open this setting</a>. This assumes clients pay more for a team whose senior people stay. Grow and retain with hourly billing now has the highest value, $898M against $871M for grow or go.</p>
+<figure><img src="tenure.png" width="782" height="731" alt="The same four charts with a 7% tenure premium. Grow and retain with hourly billing now has the highest value at $898 million, against $871 million for grow or go with hourly billing."><figcaption>With a 7% tenure premium, grow and retain with hourly billing leads in the value chart</figcaption></figure>
 
-<h2>Step 7. Test many settings at once</h2>
-<p>The settings are uncertain, so the <b>Monte Carlo sensitivity</b> section runs the model thousands of times with different values and counts how often each combination is worth the most. With the starting settings, grow or go is ahead in 97% of 2,000 runs.</p>
-<p>The runs draw their own values for most sliders, so moving those sliders does not affect this section. The sliders that start with Compounding, Vicious loop, Industry talent pool or Development keep the value you set. To try it, <a href="{sim}#tenurePremium=0.055">open the 5.5% premium setting</a>, scroll down to the section and look at the results. Grow or go is now ahead in 69% of runs, and grow and retain leads in the other 31%. If you move one of these sliders yourself, click <b>Run Monte Carlo</b> to update the results.</p>
+<h2>Step 7. See what happens when the whole industry stops training juniors</h2>
+<p>Reset again. Move <b>Industry talent pool: how far lateral supply follows industry junior intake</b> to 100%, or <a href="{sim}#poolSens=1">open this setting</a>. A firm that does not train its own people has to hire experienced staff from the market. With this slider on, there are fewer of them to hire and they cost more. Grow or go with hourly billing then staffs 58% of demand in year 20 and its value falls to $780M. Grow and retain does not change, because it trains its own staff.</p>
+
+<h2>Step 8. Test many settings at once</h2>
+<p>The settings are uncertain, so the <b>Monte Carlo sensitivity</b> section runs the model thousands of times with different values and counts how often each combination is worth the most. With the starting settings, grow or go is ahead in 99% of 2,000 runs.</p>
+<p>The runs draw their own values for most sliders, so moving those sliders does not affect this section. The sliders that start with Compounding, Vicious loop, Industry talent pool or Development keep the value you set. To try it, <a href="{sim}#tenurePremium=0.07">open the 7% premium setting</a>, scroll down to the section and look at the results. Grow or go is now ahead in 66% of runs, and grow and retain leads in the other 34%. If you move one of these sliders yourself, click <b>Run Monte Carlo</b> to update the results.</p>
 
 <h2>What the results can and cannot tell you</h2>
 <p>Use the simulator to see which assumptions change the answer and by how much. The dollar amounts belong to the imaginary firm. Its size, billing rates and salaries are fixed in the model, and most other values are the authors' assumptions, which are listed with their sources at the bottom of the simulator page. The results do not forecast what any real firm will earn.</p>
-<p>The reasoning and the full equations are in the working paper, <a href="{paper}">{papertitle}</a>. You can also <a href="{sim}code.zip">download the code</a> (MIT licence). It is archived on Zenodo at <a href="https://doi.org/10.5281/zenodo.25505485">doi.org/10.5281/zenodo.25505485</a>.</p>
+<p>The reasoning and the full equations are in the working paper, <a href="{paper}">{papertitle}</a>. The version now on SSRN reports results from version 1.0.0 of the simulator, where overruns started at 5% and rose with AI. This page uses version 1.1.0. You can also <a href="{sim}code.zip">download the code</a> (MIT licence). It is archived on Zenodo at <a href="https://doi.org/10.5281/zenodo.25505484">doi.org/10.5281/zenodo.25505484</a>.</p>
